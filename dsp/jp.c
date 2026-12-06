@@ -63,6 +63,9 @@ struct jp {
     /* effects */
     jp_fx_t fx;
     float out_level, overload_t;
+    unsigned char kcount[128];   /* how often a key is down: a DAW may start a note again before ending it */
+    unsigned kagain[128];   /* when it came again (the old note-off follows at once, in a DAW) */
+    unsigned keyclock;
 };
 
 /* ----------------------------------------------------------------------------------- helpers --- */
@@ -713,9 +716,10 @@ static void arp_key(jp_t *s, int note, float vel, int on)
 }
 
 /* ------------------------------------------------------------------------------------ input --- */
-void jp_note_on(jp_t *s, int note, float vel)
+static void jp_note_off_k(jp_t *s, int note);
+static void jp_note_on_k(jp_t *s, int note, float vel)
 {
-    if (vel <= 0.0f) { jp_note_off(s, note); return; }
+    if (vel <= 0.0f) { jp_note_off_k(s, note); return; }
     note &= 127;
     vel = clampf(vel, 0.0f, 1.0f);
     if (ch(s, P_ARP_ON)) { arp_key(s, note, vel, 1); return; }
@@ -723,7 +727,7 @@ void jp_note_on(jp_t *s, int note, float vel)
     play_on(s, note, vel);
 }
 
-void jp_note_off(jp_t *s, int note)
+static void jp_note_off_k(jp_t *s, int note)
 {
     note &= 127;
     if (ch(s, P_ARP_ON)) { arp_key(s, note, 0, 0); return; }
@@ -753,6 +757,7 @@ void jp_notes_off(jp_t *s)
 }
 void jp_all_off(jp_t *s)
 {
+    memset(s->kcount, 0, sizeof s->kcount);
     for (int i = 0; i < JP_MAXVOICE; i++) { s->vo[i].on = 0; s->vo[i].gate = 0; s->vo[i].ae.stage = 0; s->vo[i].ae.lvl = 0; }
     s->nstack = 0; s->arp_n = 0; s->arp_sounding = 0; s->arp_keys_down = 0; s->arp_latched = 0;
     s->sustain = 0;
@@ -762,6 +767,7 @@ void jp_all_off(jp_t *s)
 /* ---------------------------------------------------------------------------------- render --- */
 void jp_render(jp_t *s, float *l, float *r, int n)
 {
+    s->keyclock += (unsigned)n;
     int pos = 0;
     while (pos < n) {
         int m = n - pos < CHUNK ? n - pos : CHUNK;
@@ -796,3 +802,23 @@ float jp_level(const jp_t *s) { return s->out_level; }
 int jp_overload(const jp_t *s) { return s->overload_t > 0.0f; }
 int jp_arp_step(const jp_t *s) { return ch(s, P_ARP_ON) && s->arp_n > 0 ? s->arp_shown : -1; }
 float jp_lfo_now(const jp_t *s, int l) { return l ? s->l2 : s->l1; }
+
+/* the same note again before its end (a DAW's next chord sharing a note, its note-on before the old note-off): the key
+   counts twice, and the old note-off does not cut the new note (in the arpeggio or a voice) */
+void jp_note_on(jp_t *s, int note, float vel)
+{
+    if (vel <= 0.0f) { jp_note_off(s, note); return; }
+    if (note < 0 || note > 127) { jp_note_on_k(s, note, vel); return; }
+    int k_ = (note);
+    if (s->kcount[k_] > 0) s->kagain[k_] = s->keyclock;
+    if (s->kcount[k_] < 255) s->kcount[k_]++;
+    jp_note_on_k(s, note, vel);
+}
+void jp_note_off(jp_t *s, int note)
+{
+    if (note < 0 || note > 127) { jp_note_off_k(s, note); return; }
+    int k_ = (note);
+    if (s->kcount[k_] > 1 && s->keyclock - s->kagain[k_] < 1024u) { s->kcount[k_]--; return; }
+    s->kcount[k_] = 0;
+    jp_note_off_k(s, note);
+}
