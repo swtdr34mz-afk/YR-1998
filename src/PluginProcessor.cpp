@@ -218,8 +218,16 @@ void JpProcessor::programValues(int index, std::vector<float> &v)
 
 void JpProcessor::setCurrentProgram(int index)
 {
-    if (index < 0 || index >= getNumPrograms()) return;
+    /* from the host: the program it already shows is no change (it echoes its own value back, after a state too) */
+    if (index < 0 || index >= JP_NPRESETS || index == getCurrentProgram()) return;
+    loadPatch(index);
+}
+
+void JpProcessor::loadPatch(int index)
+{
+    if (index < 0 || index >= numPatches()) return;
     program = index;
+    if (index < JP_NPRESETS) hostProgram = index;
     comparing = false;
     std::vector<float> v;
     programValues(index, v);
@@ -261,7 +269,7 @@ void JpProcessor::toggleCompare()
 const juce::String JpProcessor::getProgramName(int index)
 {
     if (index >= 0 && index < JP_NPRESETS) return JP_PRESETS[index].name;
-    if (index >= JP_NPRESETS && index < getNumPrograms()) return userPresets[(size_t)(index - JP_NPRESETS)].name;
+    if (index >= JP_NPRESETS && index < numPatches()) return userPresets[(size_t)(index - JP_NPRESETS)].name;
     return {};
 }
 
@@ -319,6 +327,8 @@ void JpProcessor::getStateInformation(juce::MemoryBlock &dest)
     auto state = apvts.copyState();
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     xml->setAttribute("program", program);
+    xml->setAttribute("hostProgram", hostProgram);
+    xml->setAttribute("patchName", patchName(program));
     xml->setAttribute("uiScale", (double)uiScale.load());
     xml->setAttribute("uiPalette", uiPalette.load());
     copyXmlToBinary(*xml, dest);
@@ -328,7 +338,14 @@ void JpProcessor::setStateInformation(const void *data, int size)
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, size));
     if (!xml || !xml->hasTagName(apvts.state.getType())) return;
-    program = juce::jlimit(0, getNumPrograms() - 1, xml->getIntAttribute("program", 1));
+    program = juce::jlimit(0, numPatches() - 1, xml->getIntAttribute("program", 1));
+    hostProgram = juce::jlimit(0, JP_NPRESETS - 1, xml->getIntAttribute("hostProgram", program < JP_NPRESETS ? program : 0));
+    if (program < JP_NPRESETS) hostProgram = program;
+    /* a user patch: found by its name (the folder may have changed since) */
+    auto savedName = xml->getStringAttribute("patchName");
+    if (savedName.isNotEmpty() && program >= JP_NPRESETS && patchName(program) != savedName)
+        for (int i = JP_NPRESETS; i < numPatches(); i++)
+            if (patchName(i) == savedName) { program = i; break; }
     uiScale.store((float)juce::jlimit(0.25, 1.2, xml->getDoubleAttribute("uiScale", (double)lastScale())));
     uiPalette.store(juce::jlimit(0, 1, xml->getIntAttribute("uiPalette", lastPalette())));
     apvts.replaceState(juce::ValueTree::fromXml(*xml));
