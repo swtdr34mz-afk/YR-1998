@@ -10,6 +10,9 @@ Discord post follow.
 [minor]
 - New: VCM (the fader view, VOICE): every voice gets its own small, fixed character - its oscillators a few cents off, its filter a little brighter or darker, its envelopes a shade quicker or slower - like a real instrument built from voice cards. 0 = off, so existing sounds stay as they are.
 
+## 0.3.11
+- New: Cmd/Ctrl-click a knob or fader and type its value (Enter sets it, Esc or a click elsewhere cancels). Hovering a control now shows its name.
+
 ## 0.3.10
 <!-- no-announce -->
 - Mac installer: the VST3 now goes into /Library/Audio/Plug-Ins/VST3/SWTDR34MZ (same as P0RT4L); an older copy right in VST3 is removed, so the DAW does not list it twice.
