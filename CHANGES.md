@@ -8,6 +8,9 @@ Discord post follow.
 
 ## Unreleased
 
+<!-- no-announce -->
+- Mac installer: the VST3 now goes into /Library/Audio/Plug-Ins/VST3/SWTDR34MZ (same as P0RT4L); an older copy right in VST3 is removed, so the DAW does not list it twice.
+
 ## 0.3.9
 - Tests: the click test also switches the effect to distortion and moves its level. <!-- no-announce -->
 
