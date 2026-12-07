@@ -8,7 +8,9 @@ Discord post follow.
 
 ## Unreleased
 [minor]
-- New: VCM (the fader view, VOICE): every voice gets its own small, fixed character - its oscillators a few cents off, its filter a little brighter or darker, its envelopes a shade quicker or slower - like a real instrument built from voice cards. 0 = off, so existing sounds stay as they are.
+- New: VCM (the fader view, VOICE, also on the phone): every voice gets its own small, fixed character - its oscillators a few cents off, its filter a little brighter or darker, its envelopes a shade quicker or slower - like a real instrument built from voice cards. 0 = off, so existing sounds stay as they are.
+- New: PHONE - play the main controls from your phone on the same Wi-Fi (scan the QR code).
+- New: the ? beside PHONE: tooltips and Section zoom on or off (off by default).
 
 ## 0.3.11
 - New: Cmd/Ctrl-click a knob or fader and type its value (Enter sets it, Esc or a click elsewhere cancels). Hovering a control now shows its name.

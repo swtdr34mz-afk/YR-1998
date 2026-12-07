@@ -54,6 +54,39 @@ JpProcessor::JpProcessor()
     uiPalette.store(lastPalette());
     loadUserPresets();
     snapshotStored();
+    setupRemote();
+}
+
+/* the phone remote: the oscillators' controls, the filter, both envelopes, the effects, the arpeggio, ALL OFF and the
+ * patches (< >) */
+void JpProcessor::setupRemote()
+{
+    using K = swtd::remote::Kind;
+    for (auto [id, label] : {std::pair{"o1_ctrl1", "Osc 1 Ctrl 1"}, {"o1_ctrl2", "Osc 1 Ctrl 2"}, {"o2_ctrl1", "Osc 2 Ctrl 1"},
+                             {"o2_ctrl2", "Osc 2 Ctrl 2"}, {"balance", "Balance"}, {"xmod", "X-Mod"}})
+        remote.addParam(id, label, "OSCILLATORS");
+    for (auto [id, label] : {std::pair{"f_cutoff", "Cutoff"}, {"f_reso", "Resonance"}, {"f_env", "Env Amount"}, {"f_key", "Keytrack"},
+                             {"f_lfo1", "LFO 1"}})
+        remote.addParam(id, label, "FILTER");
+    remote.addParam("vcm", "VCM", "FILTER");
+    for (auto [id, label] : {std::pair{"f_env_a", "F Attack"}, {"f_env_d", "F Decay"}, {"f_env_s", "F Sustain"}, {"f_env_r", "F Release"},
+                             {"a_env_a", "A Attack"}, {"a_env_d", "A Decay"}, {"a_env_s", "A Sustain"}, {"a_env_r", "A Release"}})
+        remote.addParam(id, label, "ENVELOPES");
+    for (auto [id, label] : {std::pair{"mfx_level", "Multi-FX"}, {"dly_level", "Delay"}, {"dly_fb", "Feedback"}, {"volume", "Volume"}})
+        remote.addParam(id, label, "FX", K::fader);
+    remote.addParam("arp_on", "Arp", "PERFORM", K::toggle);
+    remote.addParam("arp_tempo", "Arp Tempo", "PERFORM");
+    remote.addParam("porta_time", "Glide", "PERFORM");
+    remote.addParam("uni_detune", "Detune", "PERFORM");
+    remote.addParam("l1_rate", "LFO 1 Rate", "PERFORM");
+    remote.addAction("alloff", "All Off", "PERFORM", [this] { panicRequest = 1; }, K::pad);
+    remote.setPresetHooks([this](int d) {
+                              const int n = numPatches();
+                              if (n > 0)
+                                  loadPatch((juce::jlimit(0, n - 1, program) + d + n) % n);
+                          },
+                          [this] { return getProgramName(program); });
+    remote.start();
 }
 
 

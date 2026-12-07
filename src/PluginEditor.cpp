@@ -333,7 +333,7 @@ Shell::Shell(JpProcessor &p)
     palette.setVisible(paletteOpen());
     panel.setVisible(!paletteOpen());
     zoom.setPanelSize(panel.width(), panel.height());
-    zoom.setSections(panel.zoomSections());
+    refreshZoom();
     setSize(layoutW(), layoutH());
     zoom.resized();
     startTimerHz(30);
@@ -355,6 +355,8 @@ void Shell::resized()
     palette.setBounds(0, 0, (int)panel.width(), (int)panel.height());
     zoom.resized();
 }
+void Shell::refreshZoom() { zoom.setSections(swtd::HelpSettings::zoom() ? panel.zoomSections() : std::vector<szoom::Section>()); }
+
 Shell::~Shell() { stopTimer(); }
 
 void Shell::touched(int i)
@@ -519,6 +521,10 @@ JpEditor::JpEditor(JpProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
     setResizable(true, true);
     shell.onLayout = [this] { fitLayout(); };
     fitLayout();
+    addAndMakeVisible(help);
+    help.withZoom();
+    help.onChange = [this] { shell.refreshZoom(); };
+    placeHelp();
 }
 
 /* the window at the scale kept for it (never larger than the screen) */
@@ -539,8 +545,12 @@ void JpEditor::fitLayout()
 
 JpEditor::~JpEditor() { JpProcessor::rememberUi(proc.uiScale.load(), proc.uiPalette.load()); }
 
+/* the "?": right beside the PHONE button, the same place in every plugin */
+void JpEditor::placeHelp() { help.placeBesidePhone(jp_ui::PanelView::phoneArea(), (float)shell.layoutW(), (float)shell.layoutH()); }
+
 void JpEditor::resized()
 {
+    placeHelp();
     float s = (float)getWidth() / (float)shell.layoutW();
     shell.setTransform(juce::AffineTransform::scale(s));
     if (ready) proc.uiScale.store(s);
