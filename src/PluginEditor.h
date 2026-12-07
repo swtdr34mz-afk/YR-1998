@@ -14,6 +14,7 @@
  * (MIDI learn, automation). The VALUE dial steps the parameter touched last (or the patch). */
 #pragma once
 #include "PluginProcessor.h"
+#include "SwtdHelp.h"
 #include "SectionZoom.h"
 #include "Art.h"
 #include <thread>
@@ -328,5 +329,9 @@ private:
     juce::SharedResourcePointer<jp_ui::UiResources> resources;
     jp_ui::Shell shell;
     bool ready = false;
+    /* tooltips (the control under the mouse: its name and a short line) and Cmd/Ctrl-click a control: type its value */
+    static constexpr swtd::TipText kTips[] = { { "", "" } };
+    swtd::Tips tips { this, "yr-1998", kTips };
+    swtd::ValueEntry values { this, tips };
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(JpEditor)
 };

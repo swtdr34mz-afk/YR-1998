@@ -510,6 +510,11 @@ void Shell::timerCallback() { if (palette.isVisible()) palette.tick(); else pane
 /* ----------------------------------------------------------------------------------- editor --- */
 JpEditor::JpEditor(JpProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
 {
+    tips.setFinder([this](juce::Component &c, juce::Point<int>) -> swtd::Found {
+        swtd::Found f;
+        if (auto *k = dynamic_cast<jp_ui::Control *>(&c)) { int i = k->index(); if (i >= 0 && i < (int)proc.getParameters().size()) f.param = proc.param(i); f.label = k->label; }
+        return f;
+    });
     addAndMakeVisible(shell);
     setResizable(true, true);
     shell.onLayout = [this] { fitLayout(); };
