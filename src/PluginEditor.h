@@ -149,7 +149,7 @@ private:
 class PanelView : public juce::Component
 {
 public:
-    static juce::Rectangle<float> phoneArea() { return { 1952.0f, 1292.0f, 116.0f, 28.0f }; }   /* PHONE, on the line along the bottom (the ? beside it) */
+    static juce::Rectangle<float> phoneArea() { return { 1952.0f, 1286.0f, 116.0f, 28.0f }; }   /* PHONE, on the line along the bottom (the ? beside it) */
     std::unique_ptr<juce::Component> phone;   /* PHONE: the phone remote's QR code */
     explicit PanelView(Shell &s);
     ~PanelView() override;
