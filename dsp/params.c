@@ -129,6 +129,7 @@ static void build(void)
     CH(P_ARP_BEAT, "arp_beat", "ARPEGGIO BEAT", "Arp Beat Pattern", ABEAT, 4);
     UNI(P_ARP_TEMPO, "arp_tempo", "ARPEGGIO TEMPO", "Arp Tempo", 0.4646f);   /* 120 BPM */
     SW(P_ARP_SYNC, "arp_sync", "HOST TEMPO", "Host Tempo Sync", 1);
+    UNI(P_VCM, "vcm", "VCM", "VCM", 0.0f);
 
     CH(P_VOICES, "voices", "VOICES", "Voices", VOICES, 3);
     BI(P_TUNE, "tune", "MASTER TUNE", "Master Tune", 0);

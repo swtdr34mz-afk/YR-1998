@@ -149,6 +149,8 @@ private:
 class PanelView : public juce::Component
 {
 public:
+    static juce::Rectangle<float> phoneArea() { return { 1952.0f, 1286.0f, 116.0f, 28.0f }; }   /* PHONE, on the line along the bottom (the ? beside it) */
+    std::unique_ptr<juce::Component> phone;   /* PHONE: the phone remote's QR code */
     explicit PanelView(Shell &s);
     ~PanelView() override;
     void paint(juce::Graphics &) override;
@@ -273,6 +275,7 @@ private:
 class Shell : public juce::Component, private juce::Timer
 {
 public:
+    void refreshZoom();   /* Section zoom on / off (the ?): the sections' tabs shown or not */
     explicit Shell(JpProcessor &p);
     ~Shell() override;
     JpProcessor &proc;
@@ -320,6 +323,7 @@ class JpEditor : public juce::AudioProcessorEditor
 public:
     explicit JpEditor(JpProcessor &);
     ~JpEditor() override;
+    void placeHelp();
     void resized() override;
     void paint(juce::Graphics &g) override { g.fillAll(juce::Colour(0xff0b0b0c)); }
     jp_ui::Shell &getShell() { return shell; }
@@ -333,5 +337,6 @@ private:
     static constexpr swtd::TipText kTips[] = { { "", "" } };
     swtd::Tips tips { this, "yr-1998", kTips };
     swtd::ValueEntry values { this, tips };
+    swtd::HelpButton help { "yr-1998" };   /* the ?: tooltips and Section zoom on / off */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(JpEditor)
 };

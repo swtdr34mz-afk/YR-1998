@@ -32,6 +32,8 @@ int main()
         auto &sh = ed.getShell();
         auto secs = sh.panel.zoomSections();
         check(secs.size() == 16, "sixteen sections can be zoomed");
+        swtd::HelpSettings::setZoom(true);   /* (off by default: the ? menu turns it on) */
+        sh.refreshZoom();
         sh.zoom.zoomTo(0);
         check(sh.zoom.zoomedSection() == 0, "a section zoomed");
         sh.zoom.zoomTo(0);

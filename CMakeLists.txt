@@ -64,10 +64,10 @@ juce_add_plugin(Jp8888
 set(JP_DATA fonts/Poppins-Medium.ttf fonts/Poppins-Bold.ttf fonts/BarlowCondensed-SemiBold.ttf fonts/AnonymousPro-Bold.ttf res/swtdr34mz-tag.png)
 juce_add_binary_data(JPData SOURCES ${JP_DATA})
 
-set(JP_SOURCES src/PluginProcessor.cpp src/PluginEditor.cpp src/PanelView.cpp src/Palette.cpp src/Art.cpp
+set(JP_SOURCES swtd-remote/SwtdRemote.cpp src/PluginProcessor.cpp src/PluginEditor.cpp src/PanelView.cpp src/Palette.cpp src/Art.cpp
     dsp/jp.c dsp/params.c dsp/presets.c dsp/fx.c)
 target_sources(Jp8888 PRIVATE ${JP_SOURCES})
-target_include_directories(Jp8888 PRIVATE dsp src)
+target_include_directories(Jp8888 PRIVATE dsp src swtd-remote)
 
 target_compile_definitions(Jp8888 PUBLIC
     JUCE_WEB_BROWSER=0

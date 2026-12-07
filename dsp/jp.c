@@ -3,6 +3,7 @@
 /* The engine: voices (two oscillators, the filter, three envelopes), the two LFOs, the arpeggio, the effects. */
 #include "jp.h"
 #include "fx.h"
+#include "swtd_vcm.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,6 +40,8 @@ typedef struct { float step, swing; int adv; float gate[16], vel[16]; } beat_t;
 struct jp {
     float sr, v[JP_NPARAM];
     voice_t vo[JP_MAXVOICE];
+    swtd_vcm_card_t vcm[JP_MAXVOICE * 2];   /* VCM: a card per voice and oscillator */
+    float vcm_at;
     int nvoice;
     unsigned clock;
     /* playing */
@@ -149,6 +152,7 @@ jp_t *jp_new(float sr)
     jp_t *s = (jp_t *)calloc(1, sizeof(jp_t));
     if (!s) return 0;
     for (int p = 0; p < JP_NPARAM; p++) s->v[p] = jp_param_info(p)->def;
+    swtd_vcm_make(s->vcm, JP_MAXVOICE, 2, swtd_vcm_seed("yr-1998"), 0.0f);   /* (VCM off: neutral cards) */
     s->rnd = 0x9E3779B9u;
     s->bright = 0.5f;
     s->nvoice = 10;
@@ -296,7 +300,11 @@ static inline float osc_basic(voice_t *v, int wave, float t, float dt, float sha
 
 static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
 {
-    const float sr = s->sr, dt1 = 1.0f / sr, cdt = (float)n / sr;
+    const float sr = s->sr, cdt = (float)n / sr;
+    /* VCM: this voice's card (made again only when the amount changes) */
+    if (u(s, P_VCM) != s->vcm_at) { s->vcm_at = u(s, P_VCM); swtd_vcm_make(s->vcm, JP_MAXVOICE, 2, swtd_vcm_seed("yr-1998"), s->vcm_at); }
+    const swtd_vcm_card_t *vc = &s->vcm[(v - s->vo) * 2];
+    const float dt1 = 1.0f / sr / vc[0].env;   /* (its amp envelope a shade quicker or slower) */
     /* ------------------------------------------------ the chunk's modulation */
     float vel = v->vel;
     /* glide */
@@ -315,15 +323,15 @@ static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
     }
     float l1 = s->l1 * v->fade, l2 = s->l2;
     float pe = penv_tick(&v->pe, env_time(u(s, P_P_A)), env_time(u(s, P_P_D)), cdt);
-    float fe = env_tick(&v->fe, env_time(u(s, P_F_A)), env_time(u(s, P_F_D)), u(s, P_F_S), env_time(u(s, P_F_R)), cdt);
+    float fe = env_tick(&v->fe, env_time(u(s, P_F_A)), env_time(u(s, P_F_D)), u(s, P_F_S), env_time(u(s, P_F_R)), cdt / vc[0].env);
 
     float pitch = v->pitch + v->uni + (float)(ch(s, P_SHIFT) - 2) * 12.0f + bp(s, P_TUNE) * 0.5f
                 + s->bend * (float)ch(s, P_BEND)
                 + sgnsq(bp(s, P_P_ENV)) * 48.0f * pe
                 + sgnsq(bp(s, P_P_LFO1)) * 12.0f * l1 + s->wheel * u(s, P_WHEEL_LFO) * 1.2f * l1
                 + sgnsq(bp(s, P_L2_PITCH)) * 12.0f * l2;
-    float f1 = clampf(n2f(pitch), 1.0f, sr * 0.45f);
-    float f2 = clampf(n2f(pitch + (float)(ch(s, P_O2_RANGE) - 24) + bp(s, P_O2_FINE) * 0.5f), 1.0f, sr * 0.45f);
+    float f1 = clampf(n2f(pitch + vc[0].cents * 0.01f), 1.0f, sr * 0.45f);
+    float f2 = clampf(n2f(pitch + vc[1].cents * 0.01f + (float)(ch(s, P_O2_RANGE) - 24) + bp(s, P_O2_FINE) * 0.5f), 1.0f, sr * 0.45f);
     float inc1 = f1 / sr, inc2 = f2 / sr;
 
     /* the filter */
@@ -334,10 +342,10 @@ static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
               + sgnsq(bp(s, P_L2_FILTER)) * 48.0f * l2
               + bp(s, P_F_KEY) * (v->pitch - 60.0f)
               + (s->bright - 0.5f) * 72.0f
-              + bp(s, P_AT_CUT) * 36.0f * s->press;
+              + bp(s, P_AT_CUT) * 36.0f * s->press + vc[0].cutoff * 12.0f;
     float fc = clampf(n2f(cut), 12.0f, sr * 0.43f);
     float g = tanf(PI_F * fc / sr);
-    float res = u(s, P_F_RES);
+    float res = clampf(u(s, P_F_RES) + vc[0].reso, 0.0f, 1.0f);
     float k = 2.0f - 1.98f * res * (0.4f + 0.6f * res);
     const int ftype = ch(s, P_F_TYPE), slope = ch(s, P_F_SLOPE);
     const float a1 = 1.0f / (1.0f + g * (g + k)), a2 = g * a1, a3 = g * a2;
@@ -346,7 +354,7 @@ static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
     /* the amp */
     const float aa = env_time(u(s, P_A_A)), ad = env_time(u(s, P_A_D)), as = u(s, P_A_S), ar = env_time(u(s, P_A_R));
     float lev = u(s, P_A_LEVEL);
-    float gain = lev * lev * (1.0f - u(s, P_A_VEL) + u(s, P_A_VEL) * vel);
+    float gain = lev * lev * (1.0f - u(s, P_A_VEL) + u(s, P_A_VEL) * vel) * vc[0].level;
     gain *= clampf(1.0f + sgnsq(bp(s, P_A_LFO1)) * l1, 0.0f, 2.0f);
     gain *= clampf(1.0f + sgnsq(bp(s, P_L2_AMP)) * l2, 0.0f, 2.0f);
 

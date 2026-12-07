@@ -370,6 +370,10 @@ void PanelView::build()
         text(X0 + 4, y, "UP TO 16 VOICES   |   SUPER SAW - FEEDBACK OSC - TRI MOD", 16.0f, SUB, 0, false, 0.1f);
 #endif
         plaque = { X1 - 64, y - 6 };
+        /* PHONE: the phone remote's QR code, on this line left of the plaque */
+        phone = S.proc.remote.makeButton(juce::Colour(0xffe6e8ea), juce::Colour(0xff1d2024));
+        place(phone.get(), phoneArea().toNearestInt());
+        addAndMakeVisible(*phone);
     }
 }
 

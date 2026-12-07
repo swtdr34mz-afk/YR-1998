@@ -174,7 +174,7 @@ void Palette::layout(float width, float height)
                       F(P_F_A, "attack"), F(P_F_D, "decay"), F(P_F_S, "sustain"), F(P_F_R, "release") } },
         { "AMP", { F(P_A_LEVEL, "level"), F(P_A_LFO1, "lfo 1"), F(P_A_VEL, "velo"), F(P_A_A, "attack"), F(P_A_D, "decay"), F(P_A_S, "sustain"),
                    F(P_A_R, "release") } },
-        { "VOICE", { L(P_MONO, "mono", OFFON), L(P_LEGATO, "legato", OFFON), L(P_UNISON, "unison", OFFON), F(P_UNI_DETUNE, "detune"),
+        { "VOICE", { L(P_MONO, "mono", OFFON), L(P_LEGATO, "legato", OFFON), L(P_UNISON, "unison", OFFON), F(P_UNI_DETUNE, "detune"), F(P_VCM, "vcm"),
                      L(P_PORTA, "porta", OFFON), F(P_PORTA_TIME, "time"), Sl(P_BEND, "bend range", P_VOICES, "voices"), F(P_WHEEL_LFO, "vibrato"),
                      F(P_AT_CUT, "a.touch"), F(P_VOLUME, "volume") } },
         { "EFFECTS", { F(P_BASS, "bass"), F(P_TREBLE, "treble"), Sl(P_MFX_TYPE, "multi-fx", P_DLY_TYPE, "delay"), F(P_MFX_LEVEL, "mfx lvl"),
