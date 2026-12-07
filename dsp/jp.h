@@ -52,6 +52,8 @@ enum {
     P_BASS, P_TREBLE, P_MFX_TYPE, P_MFX_LEVEL, P_DLY_TYPE, P_DLY_TIME, P_DLY_SYNC, P_DLY_FB, P_DLY_LEVEL,
     /* arpeggio */
     P_ARP_ON, P_ARP_HOLD, P_ARP_MODE, P_ARP_RANGE, P_ARP_BEAT, P_ARP_TEMPO, P_ARP_SYNC,
+    /* VCM: each voice card its own small character (0: off) */
+    P_VCM,
     /* the instrument (not the patch's) */
     P_VOICES, P_TUNE, P_VOLUME,
     JP_NPARAM
