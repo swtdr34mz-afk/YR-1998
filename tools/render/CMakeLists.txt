@@ -15,7 +15,7 @@ else()
     FetchContent_MakeAvailable(juce)
 endif()
 set(R ${CMAKE_CURRENT_SOURCE_DIR}/../..)
-set(SRCS ${R}/src/PluginProcessor.cpp ${R}/src/PluginEditor.cpp ${R}/src/PanelView.cpp ${R}/src/Palette.cpp ${R}/src/Art.cpp
+set(SRCS ${R}/swtd-remote/SwtdRemote.cpp ${R}/src/PluginProcessor.cpp ${R}/src/PluginEditor.cpp ${R}/src/PanelView.cpp ${R}/src/Palette.cpp ${R}/src/Art.cpp
     ${R}/dsp/jp.c ${R}/dsp/params.c ${R}/dsp/presets.c ${R}/dsp/fx.c)
 juce_add_binary_data(JPRenderData SOURCES
     ${R}/fonts/Poppins-Medium.ttf ${R}/fonts/Poppins-Bold.ttf ${R}/fonts/BarlowCondensed-SemiBold.ttf
@@ -26,19 +26,19 @@ set(DEFS JucePlugin_Name="YR-1998" JucePlugin_IsSynth=1 JucePlugin_WantsMidiInpu
     JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XSHM=0 JUCE_USE_XRENDER=0 JUCE_USE_XCURSOR=0 JUCE_MODAL_LOOPS_PERMITTED=0)
 juce_add_console_app(jp_render PRODUCT_NAME "jp_render")
 target_sources(jp_render PRIVATE render.cpp ${SRCS})
-target_include_directories(jp_render PRIVATE ${R}/dsp ${R}/src)
+target_include_directories(jp_render PRIVATE ${R}/dsp ${R}/src ${R}/swtd-remote)
 target_compile_definitions(jp_render PRIVATE ${DEFS})
 target_link_libraries(jp_render PRIVATE JPRenderData juce::juce_audio_utils juce::juce_recommended_config_flags)
 
 juce_add_console_app(jp_ui_test PRODUCT_NAME "jp_ui_test")
 target_sources(jp_ui_test PRIVATE ui_test.cpp ${SRCS})
-target_include_directories(jp_ui_test PRIVATE ${R}/dsp ${R}/src)
+target_include_directories(jp_ui_test PRIVATE ${R}/dsp ${R}/src ${R}/swtd-remote)
 target_compile_definitions(jp_ui_test PRIVATE ${DEFS})
 target_link_libraries(jp_ui_test PRIVATE JPRenderData juce::juce_audio_utils juce::juce_recommended_config_flags)
 
 # the teaser's picture (tools/teaser): the panel filmed
 juce_add_console_app(jp_teaser PRODUCT_NAME "jp_teaser")
 target_sources(jp_teaser PRIVATE ${R}/tools/teaser/teaser_video.cpp ${SRCS})
-target_include_directories(jp_teaser PRIVATE ${R}/dsp ${R}/src)
+target_include_directories(jp_teaser PRIVATE ${R}/dsp ${R}/src ${R}/swtd-remote)
 target_compile_definitions(jp_teaser PRIVATE ${DEFS})
 target_link_libraries(jp_teaser PRIVATE JPRenderData juce::juce_audio_utils juce::juce_recommended_config_flags)
