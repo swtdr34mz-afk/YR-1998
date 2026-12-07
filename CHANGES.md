@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+
+## 0.3.9
 - Tests: the click test also switches the effect to distortion and moves its level. <!-- no-announce -->
 
 ## 0.3.8
