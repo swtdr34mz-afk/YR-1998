@@ -1,0 +1,17 @@
+{
+  "name": "YR-1998",
+  "manufacturer": "swtdr34mz",
+  "version": "0.4.1",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Yr98",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/yr-1998-arm32.so",
+  "file64": "VST/yr-1998-arm64.so",
+  "description": "YR-1998: a virtual-analog polysynth in the manner of the late-nineties rack synths. Super saw, feedback and cross-mod oscillators, ring mod and sync, a 12/24 dB multimode filter, two LFOs, unison, a multi-FX and a tempo delay, an arpeggiator with beat patterns, VCM. The same engine as the YR-1998 VST3.",
+  "author": "swtdr34mz",
+  "url": "https://github.com/swtdr34mz-afk/YR-1998",
+  "license": "MPL-2.0"
+}

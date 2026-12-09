@@ -7,6 +7,7 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- [minor] YR-1998 for the MPC: the same engine as a standalone MPC plugin (arm32 and arm64), with eight large touch pages (OSC, PITCH, FILTER, AMP, LFO, FX, ARP, MENU), the factory sounds as programs and the Q-Links mapped
 
 ## 0.4.1
 - MPE: switch it on in the patch menu - each note its own pitch bend (48 semitones), pressure and slide (CC 74); saved with the project

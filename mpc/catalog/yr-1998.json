@@ -1,0 +1,13 @@
+{
+  "id": "yr-1998",
+  "name": "YR-1998",
+  "author": "swtdr34mz",
+  "repo": "swtdr34mz-afk/YR-1998",
+  "kind": "instrument",
+  "license": "MPL-2.0",
+  "summary": "The MPC version of the YR-1998 VST3: a virtual-analog polysynth in the spirit of the late-nineties rack synths. Super saw, feedback and cross-mod oscillators, ring mod and sync, a 12/24 dB multimode filter, two LFOs, unison, multi-FX, tempo delay, an arpeggiator with beat patterns, VCM and 45 sounds. Big pages made for your fingers.",
+  "style": "polysynth",
+  "tags": ["virtual-analog", "supersaw", "polyphonic", "arpeggiator", "ring-mod", "multi-fx", "delay"],
+  "asset_pattern": "YR-1998-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/swtdr34mz-afk/YR-1998/main/mpc/catalog/screenshot.png"
+}
