@@ -6,3 +6,4 @@ build-render/
 shots/
 tools/__pycache__/
 *.pkg
+mpc/build/

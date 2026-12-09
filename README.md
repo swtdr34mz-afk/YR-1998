@@ -66,6 +66,12 @@ VST3 for Windows, VST3 / AU / Standalone for the Mac (with an installer), VST3 /
 - **Linux:** `tar xzf YR-1998-<Version>-Linux.tar.gz`; `YR-1998.vst3` nach `~/.vst3/`, `YR-1998.lv2` nach `~/.lv2/`. `YR-1998` ist
   die Standalone-App.
 
+## MPC
+
+YR-1998 also runs on the MPC (MPC OS 3.10.1 or newer, Enhancements and External Plugin Support on): the release has
+`YR-1998-<version>-mpc-armv7.zip` / `-mpc-aarch64.zip` (Open MPC Plugin Manager) and `-mpc-sdk.zip` (the plugin folder
+for "VST2 Plugins"). Details: [mpc/plugin/README.md](mpc/plugin/README.md).
+
 ## Building
 
     cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release
