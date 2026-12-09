@@ -176,14 +176,17 @@ void JpProcessor::uiBend(float v)
 /* ------------------------------------------------------------------------------------ MIDI --- */
 void JpProcessor::handleMidi(const juce::MidiMessage &m)
 {
-    if (m.isNoteOn()) { jp_note_on(engine, m.getNoteNumber(), m.getFloatVelocity()); keyDown[m.getNoteNumber() & 127].store(true); midiActivity.store(1); }
+    const int ch = m.getChannel();
+    jp_mpe(engine, mpeOn.load() ? 1 : 0);
+    if (m.isNoteOn()) { jp_note_on_ch(engine, m.getNoteNumber(), m.getFloatVelocity(), ch); keyDown[m.getNoteNumber() & 127].store(true); midiActivity.store(1); }
     else if (m.isNoteOff()) { jp_note_off(engine, m.getNoteNumber()); keyDown[m.getNoteNumber() & 127].store(false); }
-    else if (m.isPitchWheel()) { float b = (float)(m.getPitchWheelValue() - 8192) / 8192.0f; jp_bend(engine, b); bendShown.store(b); }
-    else if (m.isChannelPressure()) { float p = (float)m.getChannelPressureValue() / 127.0f; jp_pressure(engine, p); pressShown.store(p); }
+    else if (m.isPitchWheel()) { float b = (float)(m.getPitchWheelValue() - 8192) / 8192.0f; jp_bend_ch(engine, b, ch); bendShown.store(b); }
+    else if (m.isChannelPressure()) { float p = (float)m.getChannelPressureValue() / 127.0f; jp_pressure_ch(engine, p, ch); pressShown.store(p); }
     else if (m.isController()) {
         int cc = m.getControllerNumber(), v = m.getControllerValue();
         if (cc == 1) { jp_modwheel(engine, (float)v / 127.0f); wheelShown.store((float)v / 127.0f); }
         else if (cc == 64) jp_sustain(engine, v >= 64);
+        else if (cc == 74 && mpeOn.load() && ch >= 2) jp_slide(engine, ch, (float)v / 127.0f);   /* (MPE slide: that note's) */
         else if (cc == 74) jp_brightness(engine, (float)v / 127.0f);   /* (moves the cutoff around its knob: never holds it) */
         else if (cc == 120) { jp_all_off(engine); for (auto &k : keyDown) k.store(false); }
         else if (cc == 123) { jp_notes_off(engine); for (auto &k : keyDown) k.store(false); }
@@ -363,6 +366,7 @@ void JpProcessor::getStateInformation(juce::MemoryBlock &dest)
     xml->setAttribute("hostProgram", hostProgram);
     xml->setAttribute("patchName", patchName(program));
     xml->setAttribute("uiScale", (double)uiScale.load());
+    xml->setAttribute("mpe", mpeOn.load());
     xml->setAttribute("uiPalette", uiPalette.load());
     copyXmlToBinary(*xml, dest);
 }
@@ -372,6 +376,7 @@ void JpProcessor::setStateInformation(const void *data, int size)
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, size));
     if (!xml || !xml->hasTagName(apvts.state.getType())) return;
     program = juce::jlimit(0, numPatches() - 1, xml->getIntAttribute("program", 1));
+    mpeOn.store(xml->getBoolAttribute("mpe", false));
     hostProgram = juce::jlimit(0, JP_NPRESETS - 1, xml->getIntAttribute("hostProgram", program < JP_NPRESETS ? program : 0));
     if (program < JP_NPRESETS) hostProgram = program;
     /* a user patch: found by its name (the folder may have changed since) */

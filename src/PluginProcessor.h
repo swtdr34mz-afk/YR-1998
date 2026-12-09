@@ -68,6 +68,7 @@ public:
     /* the phone remote (swtd-remote/): the main controls from a phone on the Wi-Fi */
     swtd::remote::Remote remote{"YR-1998", juce::Colour(0xff3e7bd6), this};
     void setupRemote();
+    std::atomic<bool> mpeOn{false};            /* MPE: each note its own bend, pressure and slide (saved with the project) */
     std::atomic<float> uiScale{0.5f};          /* the window's size, saved with the project (and as the next one's) */
     std::atomic<int> uiPalette{0};             /* the fader page instead of the panel */
     static float lastScale();
