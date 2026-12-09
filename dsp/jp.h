@@ -122,6 +122,15 @@ int jp_arp_step(const jp_t *u);                    /* the arpeggio's step in its
 float jp_lfo_now(const jp_t *u, int l);            /* LFO 1 / 2, -1..1 */
 float jp_tempo(const jp_t *u);                     /* the tempo the arpeggio and the synced LFO / delay follow */
 
+
+/* MPE: with it on, channels 2..16 are the notes' own - a note's bend (48 semitones), pressure and slide (CC 74) come
+   on its channel; channel 1 stays for everything */
+void jp_mpe(jp_t *u, int on);
+void jp_note_on_ch(jp_t *u, int note, float vel, int ch);   /* ch: 1..16 (0: none) */
+void jp_bend_ch(jp_t *u, float v, int ch);
+void jp_pressure_ch(jp_t *u, float v, int ch);
+void jp_slide(jp_t *u, int ch, float v);
+
 #ifdef __cplusplus
 }
 #endif

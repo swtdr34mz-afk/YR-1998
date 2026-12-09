@@ -33,6 +33,8 @@ typedef struct {
     float gain, gain_to;                 /* the amp (smoothed across a chunk) */
     float last1;
     uint32_t rnd;
+    int ch;                              /* MPE: its channel; its own bend, pressure, slide (around 0) */
+    float mbend, mpress, mslide;
 } voice_t;
 
 typedef struct { float step, swing; int adv; float gate[16], vel[16]; } beat_t;
@@ -46,6 +48,8 @@ struct jp {
     unsigned clock;
     /* playing */
     float bend, wheel, press, bright;
+    int mpe, note_ch;                    /* MPE on; the channel of the note being started */
+    float ch_bend[17], ch_press[17], ch_slide[17];   /* MPE: each channel's last (slide: around 0) */
     int sustain;
     int stack[128], nstack;              /* the keys held (in order) for mono and the arpeggio */
     float stack_vel[128];
@@ -326,7 +330,7 @@ static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
     float fe = env_tick(&v->fe, env_time(u(s, P_F_A)), env_time(u(s, P_F_D)), u(s, P_F_S), env_time(u(s, P_F_R)), cdt / vc[0].env);
 
     float pitch = v->pitch + v->uni + (float)(ch(s, P_SHIFT) - 2) * 12.0f + bp(s, P_TUNE) * 0.5f
-                + s->bend * (float)ch(s, P_BEND)
+                + s->bend * (float)ch(s, P_BEND) + (s->mpe && v->ch >= 2 ? v->mbend * 48.0f : 0.0f)
                 + sgnsq(bp(s, P_P_ENV)) * 48.0f * pe
                 + sgnsq(bp(s, P_P_LFO1)) * 12.0f * l1 + s->wheel * u(s, P_WHEEL_LFO) * 1.2f * l1
                 + sgnsq(bp(s, P_L2_PITCH)) * 12.0f * l2;
@@ -341,8 +345,8 @@ static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
               + sgnsq(bp(s, P_F_LFO1)) * 48.0f * l1
               + sgnsq(bp(s, P_L2_FILTER)) * 48.0f * l2
               + bp(s, P_F_KEY) * (v->pitch - 60.0f)
-              + (s->bright - 0.5f) * 72.0f
-              + bp(s, P_AT_CUT) * 36.0f * s->press + vc[0].cutoff * 12.0f;
+              + (s->mpe && v->ch >= 2 ? v->mslide : s->bright - 0.5f) * 72.0f                     /* (MPE: the note's own) */
+              + bp(s, P_AT_CUT) * 36.0f * (s->mpe && v->ch >= 2 ? v->mpress : s->press) + vc[0].cutoff * 12.0f;
     float fc = clampf(n2f(cut), 12.0f, sr * 0.43f);
     float g = tanf(PI_F * fc / sr);
     float res = clampf(u(s, P_F_RES) + vc[0].reso, 0.0f, 1.0f);
@@ -506,6 +510,13 @@ static void voice_start(jp_t *s, voice_t *v, int note, float vel, float uni, flo
 {
     int was = v->on;
     v->on = 1; v->gate = 1; v->note = note; v->vel = vel; v->uni = uni; v->pan = pan; v->held_by_pedal = 0;
+    {   /* MPE: a note on its own channel starts with that channel's bend, pressure and slide */
+        const int c_ = s->note_ch, own_ = s->mpe && c_ >= 2 && c_ <= 16;
+        v->ch = c_;
+        v->mbend = own_ ? s->ch_bend[c_] : 0.0f;
+        v->mpress = own_ ? s->ch_press[c_] : 0.0f;
+        v->mslide = own_ ? s->ch_slide[c_] : 0.0f;
+    }
     v->age = ++s->clock;
     v->target = (float)note;
     v->pitch = ch(s, P_PORTA) ? from : (float)note;
@@ -829,4 +840,31 @@ void jp_note_off(jp_t *s, int note)
     if (s->kcount[k_] > 1 && s->keyclock - s->kagain[k_] < 1024u) { s->kcount[k_]--; return; }
     s->kcount[k_] = 0;
     jp_note_off_k(s, note);
+}
+
+/* ------------------------------------------------------------------------------------ MPE --- */
+void jp_mpe(jp_t *u, int on) { u->mpe = on ? 1 : 0; }
+void jp_note_on_ch(jp_t *u, int note, float vel, int ch)
+{
+    u->note_ch = ch >= 0 && ch <= 16 ? ch : 0;
+    jp_note_on(u, note, vel);
+    u->note_ch = 0;                      /* (what the arp starts later is nobody's channel) */
+}
+void jp_bend_ch(jp_t *u, float x, int ch)
+{
+    if (!u->mpe || ch < 2 || ch > 16) { jp_bend(u, x); return; }
+    u->ch_bend[ch] = x < -1 ? -1 : x > 1 ? 1 : x;
+    for (int k = 0; k < JP_MAXVOICE; k++) if (u->vo[k].ch == ch) u->vo[k].mbend = u->ch_bend[ch];
+}
+void jp_pressure_ch(jp_t *u, float x, int ch)
+{
+    if (!u->mpe || ch < 2 || ch > 16) { jp_pressure(u, x); return; }
+    u->ch_press[ch] = x < 0 ? 0 : x > 1 ? 1 : x;
+    for (int k = 0; k < JP_MAXVOICE; k++) if (u->vo[k].ch == ch) u->vo[k].mpress = u->ch_press[ch];
+}
+void jp_slide(jp_t *u, int ch, float x)
+{
+    if (!u->mpe || ch < 2 || ch > 16) return;
+    u->ch_slide[ch] = (x < 0 ? 0 : x > 1 ? 1 : x) - 0.5f;
+    for (int k = 0; k < JP_MAXVOICE; k++) if (u->vo[k].ch == ch) u->vo[k].mslide = u->ch_slide[ch];
 }
