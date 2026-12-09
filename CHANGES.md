@@ -7,6 +7,7 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- Fix: knobs and caps are fully solid - nothing shows through them anymore.
 
 ## 0.5.0
 - YR-1998 for the MPC: the same engine as a standalone MPC plugin (arm32 and arm64), with eight large touch pages (OSC, PITCH, FILTER, AMP, LFO, FX, ARP, MENU), the factory sounds as programs and the Q-Links mapped
