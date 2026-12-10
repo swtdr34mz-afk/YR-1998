@@ -7,6 +7,7 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- Tooltips explain every control: hover a knob, key or fader for a line on what it does (from the new manual on the homepage).
 
 ## 0.5.1
 - Fix: knobs and caps are fully solid - nothing shows through them anymore.

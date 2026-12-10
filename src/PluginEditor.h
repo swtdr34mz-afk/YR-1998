@@ -15,6 +15,7 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "SwtdHelp.h"
+#include "TipsText.h"
 #include "SectionZoom.h"
 #include "Art.h"
 #include <thread>
@@ -334,7 +335,6 @@ private:
     jp_ui::Shell shell;
     bool ready = false;
     /* tooltips (the control under the mouse: its name and a short line) and Cmd/Ctrl-click a control: type its value */
-    static constexpr swtd::TipText kTips[] = { { "", "" } };
     swtd::Tips tips { this, "yr-1998", kTips };
     swtd::ValueEntry values { this, tips };
     swtd::HelpButton help { "yr-1998" };   /* the ?: tooltips and Section zoom on / off */
