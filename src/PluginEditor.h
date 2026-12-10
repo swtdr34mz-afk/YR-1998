@@ -17,6 +17,7 @@
 #include "SwtdHelp.h"
 #include "TipsText.h"
 #include "SectionZoom.h"
+#include "SwtdWelcome.h"
 #include "Art.h"
 #include <thread>
 #include <atomic>
@@ -338,5 +339,6 @@ private:
     swtd::Tips tips { this, "yr-1998", kTips };
     swtd::ValueEntry values { this, tips };
     swtd::HelpButton help { "yr-1998" };   /* the ?: tooltips and Section zoom on / off */
+    std::unique_ptr<welcome::Card> welcomeCard;   /* the first start of a new player (SwtdWelcome.h) */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(JpEditor)
 };

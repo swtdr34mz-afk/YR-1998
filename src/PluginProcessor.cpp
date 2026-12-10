@@ -2,6 +2,7 @@
  * Copyright (C) 2026 swtdr34mz (JP8888) */
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "SwtdWelcome.h"
 #include <cmath>
 
 /* ------------------------------------------------------------------------------- parameters --- */
@@ -19,7 +20,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout JpProcessor::createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     std::vector<float> def((size_t)JP_NPARAM);
-    jp_preset_values(1, def.data());          /* (a new instance opens with the first patch after INIT) */
+    jp_preset_values(0, def.data());          /* (a new instance opens with the INIT PATCH) */
     for (int i = 0; i < JP_NPARAM; i++) {
         const jp_param_t *d = jp_param_info(i);
         juce::ParameterID id{ d->id, 1 };
@@ -49,9 +50,10 @@ JpProcessor::JpProcessor()
     for (auto &l : lfoShown) l.store(0);
     for (auto &k : keyDown) k.store(false);
     engine = jp_new(44100.0f);
-    program = 1;
+    program = 0;
     uiScale.store(lastScale());
     uiPalette.store(lastPalette());
+    keepLegacyBank();
     loadUserPresets();
     snapshotStored();
     setupRemote();
@@ -314,11 +316,40 @@ juce::File JpProcessor::presetFolder()
     return userFolder().getChildFile("Patches");
 }
 
+/* the factory is now the INIT PATCH and three SIGNATURE sounds; a player who had YR-1998 before keeps the old bank,
+ * written once as their own patches into Presets/Legacy (new players start without it). Their own patches are never
+ * touched. */
+void JpProcessor::keepLegacyBank()
+{
+    auto docs = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory);
+    bool usedBefore = settingsFile().existsAsFile() || docs.getChildFile("YR-1998").isDirectory()
+                      || docs.getChildFile("ACHTACHT").isDirectory() || docs.getChildFile("JP8888").isDirectory();
+    if (!welcome::firstRun("YR-1998", usedBefore))
+        return;
+    auto folder = presetFolder().getChildFile("Legacy");
+    if (!folder.createDirectory())
+        return;
+    std::vector<float> v((size_t)JP_NPARAM);
+    for (int k = 0; k < JP_NLEGACY; k++) {
+        jp_legacy_values(k, v.data());
+        juce::XmlElement xml("JP8888PATCH");
+        xml.setAttribute("name", juce::String(JP_LEGACY[k].name));
+        xml.setAttribute("version", 1);
+        for (int i = 0; i < P_INSTRUMENT; i++) xml.setAttribute(jp_param_info(i)->id, (double)v[(size_t)i]);
+        auto f = folder.getChildFile(juce::String(k + 1).paddedLeft('0', 3) + " " + juce::File::createLegalFileName(JP_LEGACY[k].name) + ".jp8888");
+        if (!f.existsAsFile())
+            xml.writeTo(f);
+    }
+}
+
 void JpProcessor::loadUserPresets()
 {
     userPresets.clear();
     auto files = presetFolder().findChildFiles(juce::File::findFiles, false, "*.jp8888");
     files.sort();
+    auto old = presetFolder().getChildFile("Legacy").findChildFiles(juce::File::findFiles, false, "*.jp8888");
+    old.sort();
+    files.addArray(old);   /* (the old bank after the player's own) */
     std::vector<float> def((size_t)JP_NPARAM);
     jp_preset_values(0, def.data());
     for (auto &f : files)

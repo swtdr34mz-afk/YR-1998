@@ -528,6 +528,21 @@ JpEditor::JpEditor(JpProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
     help.withZoom();
     help.onChange = [this] { shell.refreshZoom(); };
     placeHelp();
+    if (welcome::pending("YR-1998")) {
+        welcome::Card::Info wi;
+        wi.plugin = "YR-1998";
+        wi.title = "YR-1998";
+        wi.glow = jp_theme::LED;
+        for (int i = 1; i < JP_NPRESETS && i <= 3; i++)
+            { juce::String n(JP_PRESETS[i].name); wi.signature.add(n.startsWith("SIG ") ? n.substring(4) : n); }
+        welcomeCard = std::make_unique<welcome::Card>(wi);
+        welcomeCard->onClose = [sp = juce::Component::SafePointer<JpEditor>(this)] {
+            if (sp != nullptr)
+                sp->welcomeCard.reset();
+        };
+        addAndMakeVisible(*welcomeCard);
+        welcomeCard->setBounds(getLocalBounds());
+    }
 }
 
 /* the window at the scale kept for it (never larger than the screen) */
@@ -553,6 +568,8 @@ void JpEditor::placeHelp() { help.placeBesidePhone(jp_ui::PanelView::phoneArea()
 
 void JpEditor::resized()
 {
+    if (welcomeCard != nullptr)
+        welcomeCard->setBounds(getLocalBounds());
     placeHelp();
     float s = (float)getWidth() / (float)shell.layoutW();
     shell.setTransform(juce::AffineTransform::scale(s));

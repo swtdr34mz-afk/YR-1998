@@ -51,6 +51,7 @@ public:
     std::vector<UserPreset> userPresets;
     static juce::File presetFolder();
     void loadUserPresets();
+    void keepLegacyBank();
     int savePreset(const juce::String &name);
     void programValues(int index, std::vector<float> &v);
     /* COMPARE: the program as it was stored, against the one being edited */

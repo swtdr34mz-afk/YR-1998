@@ -83,18 +83,19 @@ public:
         addParam(mpc::boolParam("init", "Init", false));
 
         /* the factory patches as the MPC's programs (the instrument's own settings as they start) */
-        for (int k = 0; k < JP_NPRESETS; k++) {
+        /* the INIT PATCH and the three SIGNATURE sounds, then the old bank (the MPC keeps no preset folder) */
+        for (int k = 0; k < JP_NPRESETS + JP_NLEGACY; k++) {
             float v[JP_NPARAM];
-            jp_preset_values(k, v);
+            if (k < JP_NPRESETS) jp_preset_values(k, v); else jp_legacy_values(k - JP_NPRESETS, v);
             std::vector<float> pv((size_t)kNumParams, 0.0f);
             for (int p = 0; p < JP_NPARAM; p++)
                 pv[(size_t)mpcIndex(p)] = !keptOnProgram(p) ? v[p] : p == P_VOICES ? (float)kVoicesDefault : jp_param_info(p)->def;
-            addProgram(JP_PRESETS[k].name, pv);
+            addProgram(k < JP_NPRESETS ? JP_PRESETS[k].name : JP_LEGACY[k - JP_NPRESETS].name, pv);
         }
         engine = jp_new(44100.0f);       /* (the MPC's rate; made here, on the UI thread, never in process) */
         rate = 44100.0;
         for (int p = 0; p < JP_NPARAM; p++) sent[p] = -1.0f;
-        setProgram(JP_NPRESETS > 1 ? 1 : 0);   /* a new instance: the first sound after Init Patch */
+        setProgram(0);   /* a new instance: the INIT PATCH */
     }
     ~Yr1998Mpc() override { jp_free(engine); }
 

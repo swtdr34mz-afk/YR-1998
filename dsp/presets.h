@@ -10,7 +10,10 @@ extern "C" {
 
 typedef struct { const char *name, *category; } jp_preset_t;
 extern const jp_preset_t JP_PRESETS[];
-extern const int JP_NPRESETS;
+extern const int JP_NPRESETS;                 /* INIT PATCH + three SIGNATURE sounds */
+extern const jp_preset_t JP_LEGACY[];                /* the old bank (Legacy folder, MPC, tests) */
+extern const int JP_NLEGACY;
+void jp_legacy_values(int i, float *v);
 void jp_preset_values(int i, float *v);   /* all JP_NPARAM values of patch i (INIT's for what it does not set) */
 
 #ifdef __cplusplus
