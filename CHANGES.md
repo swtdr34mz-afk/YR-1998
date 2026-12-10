@@ -7,7 +7,9 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
-- [minor] A fresh start: the factory is now the INIT PATCH plus three SIGNATURE sounds to learn from - Super Saw Pad (pad), Brass 1998 (poly) and Reese 1998 (bass). YR-1998 is an instrument to learn, not a preset dispenser
+
+## 0.6.0
+- A fresh start: the factory is now the INIT PATCH plus three SIGNATURE sounds to learn from - Super Saw Pad (pad), Brass 1998 (poly) and Reese 1998 (bass). YR-1998 is an instrument to learn, not a preset dispenser
 - Already had YR-1998? Your own patches stay right where they are, and the old factory patches are kept for you in Presets/Legacy
 - New players get a short welcome card on the first start: start from INIT, learn from the SIGNATURE sounds, share your best sound on Discord - the Preset of the Month ships in the next update
 
