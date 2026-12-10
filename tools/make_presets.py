@@ -177,6 +177,8 @@ def main():
         for k, v in d.items():
             w(f'    {{ "{k}", {norm(k, v):.6f}f }},')
         w("    { 0, 0 } };")
+    # NOTE (10.12.2026): dsp/presets.c now ends with the factory (INIT PATCH + 3 SIGNATURE) and calls this bank
+    # JP_LEGACY - after regenerating, rename JP_PRESETS/JP_NPRESETS/jp_preset_values to the LEGACY names and keep that end.
     w("\nconst jp_preset_t JP_PRESETS[] = {")
     for name, cat, d in PRESETS: w(f'    {{ "{name}", "{cat}" }},')
     w("};")

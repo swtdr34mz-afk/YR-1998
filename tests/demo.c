@@ -35,7 +35,7 @@ static void wav(const char *path, const float *l, const float *r, int n)
 static void load(jp_t *u, int preset)
 {
     float v[JP_NPARAM];
-    jp_preset_values(preset, v);
+    jp_legacy_values(preset, v);
     for (int i = 0; i < JP_NPARAM; i++) jp_param(u, i, v[i]);
 }
 
@@ -93,6 +93,7 @@ static int play(jp_t *u, float *l, float *r, int total)
 
 int main(int argc, char **argv)
 {
+    CHECK(JP_NPRESETS == 4 && strcmp(JP_PRESETS[0].name, "Init Patch") == 0, "factory: INIT + 3 SIGNATURE");
     int levels = argc > 1 && !strcmp(argv[1], "--levels");
 #if defined(__SSE__) || defined(__x86_64__)
     _mm_setcsr(_mm_getcsr() | 0x8040);          /* (denormals flushed, as in the plugin) */
@@ -102,7 +103,7 @@ int main(int argc, char **argv)
     char path[256];
     double cpu_total = 0;
     printf("%-18s %-6s %8s %8s\n", "patch", "cat", "peak", "loud dB");
-    for (int p = 0; p < JP_NPRESETS; p++) {
+    for (int p = 0; p < JP_NLEGACY; p++) {
         jp_t *u = jp_new(SR);
         load(u, p);
         clock_t c0 = clock();
@@ -115,20 +116,20 @@ int main(int argc, char **argv)
             jp_t *w = jp_new(SR); load(w, p); jp_param(w, P_A_LEVEL, 100.0f / 127.0f);
             play(w, l, r, N);
             stats_t z = stats(l, r, N);
-            printf("LEVEL \t%s\t%.2f\t%.4f\n", JP_PRESETS[p].name, 20 * log10f(loud(l, r, N) + 1e-9f), z.peak);
+            printf("LEVEL \t%s\t%.2f\t%.4f\n", JP_LEGACY[p].name, 20 * log10f(loud(l, r, N) + 1e-9f), z.peak);
             jp_free(w);
         }
-        printf("%-18s %-6s %8.3f %8.1f   (%.0f%% of real time)\n", JP_PRESETS[p].name, JP_PRESETS[p].category, s.peak,
+        printf("%-18s %-6s %8.3f %8.1f   (%.0f%% of real time)\n", JP_LEGACY[p].name, JP_LEGACY[p].category, s.peak,
                20 * log10f(loud(l, r, N) + 1e-9f), cpu / 9.0 * 100);
-        CHECK(!s.nan, "%s: NaN", JP_PRESETS[p].name);
-        CHECK(s.peak > 0.02f, "%s: (almost) silent: %.4f", JP_PRESETS[p].name, s.peak);
-        CHECK(s.peak < 0.999f, "%s: at full scale: %.3f", JP_PRESETS[p].name, s.peak);
-        snprintf(path, sizeof path, "out/%02d-%s.wav", p, JP_PRESETS[p].name);
+        CHECK(!s.nan, "%s: NaN", JP_LEGACY[p].name);
+        CHECK(s.peak > 0.02f, "%s: (almost) silent: %.4f", JP_LEGACY[p].name, s.peak);
+        CHECK(s.peak < 0.999f, "%s: at full scale: %.3f", JP_LEGACY[p].name, s.peak);
+        snprintf(path, sizeof path, "out/%02d-%s.wav", p, JP_LEGACY[p].name);
         for (char *c = path + 4; *c; c++) if (*c == ' ' || *c == '/' || *c == '&') *c = '_';
         if (!levels) wav(path, l, r, N);
         jp_free(u);
     }
-    printf("CPU: %.1f%% of one core (on average, at %d Hz)\n", cpu_total / (9.0 * JP_NPRESETS) * 100, SR);
+    printf("CPU: %.1f%% of one core (on average, at %d Hz)\n", cpu_total / (9.0 * JP_NLEGACY) * 100, SR);
     if (levels) { free(l); free(r); return 0; }
 
     /* every wave of both oscillators, every multi-fx, every delay: sound, no NaN, no blow-up */
@@ -210,12 +211,12 @@ int main(int argc, char **argv)
        with the same keys on the new patch alone, so a patch that rings on by design does not count */
     {
         static float hl[1024], hr[1024], hv[JP_NPARAM];
-        for (int k = 0; k < JP_NPRESETS; k++) {
-            int k2 = (k + 1) % JP_NPRESETS;
+        for (int k = 0; k < JP_NLEGACY; k++) {
+            int k2 = (k + 1) % JP_NLEGACY;
             double res[2];
             for (int pass = 0; pass < 2; pass++) {
                 jp_t *w = jp_new(SR);
-                jp_preset_values(pass ? k2 : k, hv);
+                jp_legacy_values(pass ? k2 : k, hv);
                 for (int i = 0; i < JP_NPARAM; i++) jp_param(w, i, hv[i]);
                 double s2 = 0;
                 int total = SR / 10 + (pass ? 0 : SR / 10) + SR / 20 + SR * 12 + SR / 10;
@@ -223,7 +224,7 @@ int main(int argc, char **argv)
                     if (step == 0) { int M = SR / 10; while (M > 0) { int m = M > 1024 ? 1024 : M; jp_render(w, hl, hr, m); M -= m; t += m; } continue; }
                     if (step == 1) { jp_note_on(w, 60, 0.8f); jp_note_on(w, 64, 0.8f); int M = SR / 10; while (M > 0) { int m = M > 1024 ? 1024 : M; jp_render(w, hl, hr, m); M -= m; t += m; } continue; }
                     if (step == 2) {
-                        if (!pass) { jp_preset_values(k2, hv); for (int i = 0; i < JP_NPARAM; i++) jp_param(w, i, hv[i]); }
+                        if (!pass) { jp_legacy_values(k2, hv); for (int i = 0; i < JP_NPARAM; i++) jp_param(w, i, hv[i]); }
                         int M = SR / 20; while (M > 0) { int m = M > 1024 ? 1024 : M; jp_render(w, hl, hr, m); M -= m; t += m; }
                         jp_note_off(w, 60); jp_note_off(w, 64);
                         continue;
@@ -255,7 +256,7 @@ int main(int argc, char **argv)
         static float fl[64], fr[64], pv[JP_NPARAM];
         for (int it = 0; it < 120; it++) {
             jp_t *w = jp_new(48000.0f);
-            jp_preset_values(it % JP_NPRESETS, pv);
+            jp_legacy_values(it % JP_NLEGACY, pv);
             for (int i = 0; i < JP_NPARAM; i++) jp_param(w, i, it >= 30 ? RNDV(i) : pv[i]);
             NOTE(48); NOTE(55); NOTE(60); NOTE(64);
             for (int b = 0; b < 48000 / 64; b++) {
@@ -288,7 +289,7 @@ int main(int argc, char **argv)
         const char *worstWhat = "";
         for (unsigned e = 0; e < sizeof evs / sizeof evs[0]; e++) {
             jp_t *w = jp_new(48000.0f);
-            jp_preset_values(0, pv);
+            jp_legacy_values(0, pv);
             pv[evs[e].p] = evs[e].from;
             for (int i = 0; i < JP_NPARAM; i++) jp_param(w, i, pv[i]);
             NOTE(48); NOTE(55); NOTE(60);
