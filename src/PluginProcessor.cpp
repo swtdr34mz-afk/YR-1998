@@ -5,6 +5,7 @@
 #include "PluginEditor.h"
 #include "SwtdWelcome.h"
 #include <cmath>
+#include "SwtdFolder.h"
 
 /* ------------------------------------------------------------------------------- parameters --- */
 juce::String jpValueText(int i, float v)
@@ -97,11 +98,10 @@ void JpProcessor::setupRemote()
  * comes along once, the old folders are left as they were) */
 static juce::File userFolder()
 {
-    auto docs = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory);
-    auto now = docs.getChildFile("YR-1998");
+    auto now = swtd::folder::of("YR-1998");
     if (!now.isDirectory())
         for (auto* name : { "ACHTACHT", "JP8888" })
-            if (auto old = docs.getChildFile(name); old.isDirectory()) { old.copyDirectoryTo(now); break; }
+            if (auto old = swtd::folder::of(name); old.isDirectory()) { old.copyDirectoryTo(now); break; }
     return now;
 }
 
@@ -322,9 +322,8 @@ juce::File JpProcessor::presetFolder()
  * touched. */
 void JpProcessor::keepLegacyBank()
 {
-    auto docs = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory);
-    bool usedBefore = settingsFile().existsAsFile() || docs.getChildFile("YR-1998").isDirectory()
-                      || docs.getChildFile("ACHTACHT").isDirectory() || docs.getChildFile("JP8888").isDirectory();
+    bool usedBefore = settingsFile().existsAsFile() || swtd::folder::of("YR-1998").isDirectory()
+                      || swtd::folder::of("ACHTACHT").isDirectory() || swtd::folder::of("JP8888").isDirectory();
     if (!welcome::firstRun("YR-1998", usedBefore))
         return;
     auto folder = presetFolder().getChildFile("Legacy");
