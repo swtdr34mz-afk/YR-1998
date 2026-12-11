@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (JP8888) */
 #include "PluginProcessor.h"
+#include "SwtdPresets.h"
 #include "PluginEditor.h"
 #include "SwtdWelcome.h"
 #include <cmath>
@@ -345,11 +346,9 @@ void JpProcessor::keepLegacyBank()
 void JpProcessor::loadUserPresets()
 {
     userPresets.clear();
-    auto files = presetFolder().findChildFiles(juce::File::findFiles, false, "*.jp8888");
-    files.sort();
-    auto old = presetFolder().getChildFile("Legacy").findChildFiles(juce::File::findFiles, false, "*.jp8888");
-    old.sort();
-    files.addArray(old);   /* (the old bank after the player's own) */
+    userCategories.clear();
+    /* every subfolder is a category (Bass, Pads ...); loose files first, the old bank (Legacy) last */
+    auto files = swtd::presets::files(presetFolder(), "*.jp8888");
     std::vector<float> def((size_t)JP_NPARAM);
     jp_preset_values(0, def.data());
     for (auto &f : files)
@@ -362,6 +361,7 @@ void JpProcessor::loadUserPresets()
             for (int i = 0; i < JP_NPARAM; i++)
                 u.v[(size_t)i] = juce::jlimit(0.0f, jp_param_max(i), (float)xml->getDoubleAttribute(jp_param_info(i)->id, def[(size_t)i]));
             userPresets.push_back(std::move(u));
+            userCategories.push_back(swtd::presets::categoryOf(f, presetFolder()));
         }
 }
 
