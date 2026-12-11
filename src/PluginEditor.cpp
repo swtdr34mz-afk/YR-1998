@@ -524,6 +524,7 @@ JpEditor::JpEditor(JpProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
     setResizable(true, true);
     shell.onLayout = [this] { fitLayout(); };
     fitLayout();
+    help.withManual(kManual, juce::String::fromUTF8("YR-1998"));
     addAndMakeVisible(help);
     help.withZoom();
     help.onChange = [this] { shell.refreshZoom(); };
