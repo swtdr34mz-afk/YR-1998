@@ -16,6 +16,7 @@
 #include "PluginProcessor.h"
 #include "SwtdHelp.h"
 #include "TipsText.h"
+#include "ManualText.h"
 #include "SectionZoom.h"
 #include "SwtdWelcome.h"
 #include "Art.h"
