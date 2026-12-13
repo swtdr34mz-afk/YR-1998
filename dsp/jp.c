@@ -5,6 +5,7 @@
 #include "fx.h"
 #include "swtd_vcm.h"
 #include <math.h>
+#include "swtd_out.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -70,6 +71,7 @@ struct jp {
     /* effects */
     jp_fx_t fx;
     float out_level, overload_t;
+    swtd_out_t ostage; float ostage_sr;  /* the output stage (swtd_out.h, as OBERBUERGERMEISTER's) */
     unsigned char kcount[128];   /* how often a key is down: a DAW may start a note again before ending it */
     unsigned kagain[128];   /* when it came again (the old note-off follows at once, in a DAW) */
     unsigned keyclock;
@@ -786,6 +788,7 @@ void jp_all_off(jp_t *s)
 /* ---------------------------------------------------------------------------------- render --- */
 void jp_render(jp_t *s, float *l, float *r, int n)
 {
+    if (s->ostage_sr != s->sr) { swtd_out_init(&s->ostage, s->sr); s->ostage_sr = s->sr; }
     s->keyclock += (unsigned)n;
     int pos = 0;
     while (pos < n) {
@@ -804,8 +807,9 @@ void jp_render(jp_t *s, float *l, float *r, int n)
             float a = L[i], b = R[i];
             /* the output: soft past 0 dB */
             if (fabsf(a) > 0.95f || fabsf(b) > 0.95f) s->overload_t = 0.6f;
-            L[i] = fabsf(a) < 0.9f ? a : (a > 0 ? 1.0f : -1.0f) * (0.9f + 0.1f * fast_tanh((fabsf(a) - 0.9f) * 10.0f));
-            R[i] = fabsf(b) < 0.9f ? b : (b > 0 ? 1.0f : -1.0f) * (0.9f + 0.1f * fast_tanh((fabsf(b) - 0.9f) * 10.0f));
+            swtd_out_tick(&s->ostage, &a, &b);  /* (as OBERBUERGERMEISTER: a limiter riding the gain, never distorted, never past -3 dBFS) */
+            L[i] = a;
+            R[i] = b;
             float q = fabsf(L[i]) > fabsf(R[i]) ? fabsf(L[i]) : fabsf(R[i]);
             if (q > pk) pk = q;
         }
