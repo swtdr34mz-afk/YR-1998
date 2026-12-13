@@ -546,6 +546,7 @@ JpEditor::JpEditor(JpProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
         addAndMakeVisible(*welcomeCard);
         welcomeCard->setBounds(getLocalBounds());
     }
+    swtd::fitToScreen(*this);   /* never larger than the screen it opens on, HiDPI included */
 }
 
 /* the window at the scale kept for it (never larger than the screen) */
