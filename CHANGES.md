@@ -7,6 +7,7 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- Fix: envelope times and levels now take effect at once. Before, after a patch change or an automation jump they slid to the new value over a few dozen milliseconds, so a note played right after could get the old envelope (e.g. a slow pad attack heard as a hard hit).
 
 ## 0.6.12
 - Fix: a fast swipe on the phone remote could crash the DAW; a wrong key from one device no longer locks out your phone. <!-- no-announce -->
