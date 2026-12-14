@@ -7,6 +7,7 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- Fix: envelope times and levels now take effect at once. Before, after a patch change or an automation jump they slid to the new value over a few dozen milliseconds, so a note played right after could get the old envelope (e.g. a slow pad attack heard as a hard hit).
 
 ## 0.6.11
 - Fix: presets you moved or deleted (e.g. the Legacy folder) no longer come back on the next start or update. <!-- no-announce -->

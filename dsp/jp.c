@@ -193,6 +193,15 @@ void jp_set_rate(jp_t *s, float sr)
    choices and switches jump */
 static int sm_ok(int p)
 {
+    /* (the envelopes' times and levels are read once per stage, not heard as a sweep: smoothed they would still be
+       on their way when a note follows a patch change or an automation jump - an attack of 9 s heard as 0) */
+    switch (p) {
+    case P_P_A: case P_P_D:
+    case P_F_A: case P_F_D: case P_F_S: case P_F_R:
+    case P_A_A: case P_A_D: case P_A_S: case P_A_R:
+    case P_L1_FADE: case P_PORTA_TIME:
+        return 0;
+    }
     int k = jp_param_info(p)->kind;
     return (k == PK_UNI || k == PK_BI);
 }

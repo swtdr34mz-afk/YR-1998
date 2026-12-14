@@ -245,6 +245,18 @@ int main(int argc, char **argv)
             CHECK(a <= b * 2.0 + 1e-4, "%s", what);
         }
     }
+    {
+        /* a long attack set right before the note (a patch change, an automation jump) is the attack the note gets */
+        jp_t *u = jp_new(48000);
+        static float l[4800], r[4800];
+        jp_render(u, l, r, 4800);
+        jp_param(u, P_A_A, 1.0f);
+        jp_note_on(u, 60, 1.0f);
+        jp_render(u, l, r, 4800);
+        float pk = 0; for (int i = 0; i < 4800; i++) pk = fmaxf(pk, fabsf(l[i]));
+        CHECK(pk < 0.02f, "attack 1.0 set just before the note: %.3f peak in the first 100 ms", pk);
+        jp_free(u);
+    }
     printf(fails ? "%d FAILED\n" : "all good\n", fails);
     #define NOTE(n_) jp_note_on(w, n_, 0.9f)
     /* crackle and NaN check (as pluginval does): every parameter at random, presets and automation; a NaN fails */
