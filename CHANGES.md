@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- Smoother knobs (two smoothing stages, so DAW automation and the knob's steps glide without stairs): filter sweeps without zipper noise <!-- no-announce -->
+- OSC 1 SAW with CONTROL 1 (the sync inside it): its edges band-limited, far less aliasing on high notes <!-- no-announce -->
 
 ## 0.6.9
 - Sound: a new output stage keeps big chords clean - a limiter rides the level instead of clipping, shrill highs tamed, never past -3 dBFS. <!-- no-announce -->

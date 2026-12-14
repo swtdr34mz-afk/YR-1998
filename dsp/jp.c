@@ -42,6 +42,8 @@ typedef struct { float step, swing; int adv; float gate[16], vel[16]; } beat_t;
 
 struct jp {
     float sr, v[JP_NPARAM];
+    float tg[JP_NPARAM], s1[JP_NPARAM];   /* the knobs' targets and the first of two smoothing stages (v: the second) */
+    int sm_live;                         /* (rendering: knobs glide from now on) */
     voice_t vo[JP_MAXVOICE];
     swtd_vcm_card_t vcm[JP_MAXVOICE * 2];   /* VCM: a card per voice and oscillator */
     float vcm_at;
@@ -158,6 +160,7 @@ jp_t *jp_new(float sr)
     jp_t *s = (jp_t *)calloc(1, sizeof(jp_t));
     if (!s) return 0;
     for (int p = 0; p < JP_NPARAM; p++) s->v[p] = jp_param_info(p)->def;
+    for (int i_ = 0; i_ < JP_NPARAM; i_++) s->tg[i_] = s->s1[i_] = s->v[i_];
     swtd_vcm_make(s->vcm, JP_MAXVOICE, 2, swtd_vcm_seed("yr-1998"), 0.0f);   /* (VCM off: neutral cards) */
     s->rnd = 0x9E3779B9u;
     s->bright = 0.5f;
@@ -186,11 +189,36 @@ void jp_set_rate(jp_t *s, float sr)
     jp_fx_clear(&s->fx);
 }
 
+/* knobs glide (two stages of 12 ms): a host's automation in big blocks and a knob's steps make no stairs, no zipper;
+   choices and switches jump */
+static int sm_ok(int p)
+{
+    int k = jp_param_info(p)->kind;
+    return (k == PK_UNI || k == PK_BI);
+}
+static void sm_set(jp_t *s, int p, float x)
+{
+    s->tg[p] = x;
+    if (!s->sm_live || !sm_ok(p)) s->v[p] = s->s1[p] = x;
+}
+static void sm_run(jp_t *s, int m)
+{
+    s->sm_live = 1;
+    const float k = 1.0f - expf(-(float)m / (0.012f * s->sr));
+    for (int p = 0; p < JP_NPARAM; p++) {
+        float t = s->tg[p];
+        if (s->v[p] == t && s->s1[p] == t) continue;
+        s->s1[p] += (t - s->s1[p]) * k;
+        s->v[p] += (s->s1[p] - s->v[p]) * k;
+        if (fabsf(s->v[p] - t) < 1e-6f && fabsf(s->s1[p] - t) < 1e-6f) s->v[p] = s->s1[p] = t;
+    }
+}
+
 void jp_param(jp_t *s, int p, float v)
 {
     if (p < 0 || p >= JP_NPARAM) return;
     float m = jp_param_max(p);
-    s->v[p] = clampf(v, 0.0f, m);
+    sm_set(s, p, clampf(v, 0.0f, m));
     if (p == P_VOICES) {
         int n = VOICES[ch(s, P_VOICES)];
         for (int i = n; i < JP_MAXVOICE; i++) s->vo[i].on = 0;
@@ -202,7 +230,7 @@ void jp_param(jp_t *s, int p, float v)
         s->arp_sounding = 0; s->arp_latched = 0;
     }
 }
-float jp_get(const jp_t *s, int p) { return p >= 0 && p < JP_NPARAM ? s->v[p] : 0.0f; }
+float jp_get(const jp_t *s, int p) { return p >= 0 && p < JP_NPARAM ? s->tg[p] : 0.0f; }
 
 void jp_transport(jp_t *s, double bpm, double ppq, int playing) { s->bpm = bpm; s->ppq = ppq; s->playing = playing; }
 
@@ -288,12 +316,18 @@ static inline float osc_basic(voice_t *v, int wave, float t, float dt, float sha
     case 0: return sqr_bl(t, dt, 0.5f + 0.45f * shape);
     case 1: {
         if (shape < 0.002f) return saw_bl(t, dt);
-        float r = 1.0f + 7.0f * shape;
-        float ts = wrap1(t * r);
-        float y = saw_bl(ts, dt * r);
-        /* (the master's own edge, softened by a window: no click where the slave is cut off) */
+        /* (the slave stays under ~a quarter of the rate: above that a synced saw is only aliasing) */
+        float r = fminf(1.0f + 7.0f * shape, fmaxf(1.0f, 0.2f / dt));
+        float tr = t * r, k = floorf(tr), ts = tr - k, dts = dt * r;
+        float y = 2.0f * ts - 1.0f;
+        /* the slave's own edges, band-limited - only those that really happen inside the master's cycle */
+        if ((ts < dts && k >= 1.0f) || (ts > 1.0f - dts && k + 1.0f < r)) y -= blep(ts, dts);
+        /* (the master's own edge, softened by a window) */
         float w = 1.0f - 0.85f * shape * powf(t, 6.0f);
-        return y * w;
+        y *= w;
+        /* and where the master cuts the slave off: that jump band-limited too (no aliasing on high notes) */
+        float jump = -1.0f - (2.0f * wrap1(r) - 1.0f) * (1.0f - 0.85f * shape);
+        return y + 0.5f * jump * blep(t, dt);
     }
     case 2: { float x = tri(t); return shape < 0.002f ? -x : fold(-x * (1.0f + 4.0f * shape)); }
     default: {
@@ -793,6 +827,7 @@ void jp_render(jp_t *s, float *l, float *r, int n)
     int pos = 0;
     while (pos < n) {
         int m = n - pos < CHUNK ? n - pos : CHUNK;
+        sm_run(s, m);
         float *L = l + pos, *R = r + pos;
         for (int i = 0; i < m; i++) L[i] = R[i] = 0.0f;
         arp_run(s, m);
