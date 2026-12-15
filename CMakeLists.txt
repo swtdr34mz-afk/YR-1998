@@ -27,7 +27,7 @@ else()
     include(FetchContent)
     FetchContent_Declare(juce
         GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-        GIT_TAG 8.0.9
+        GIT_TAG 8.0.15
         GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(juce)
 endif()
@@ -44,6 +44,7 @@ else()
 endif()
 
 juce_add_plugin(Jp8888
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/res/icon.png"    # the app icon (tools/icon/make_icon.py in swtd-common)
     PRODUCT_NAME "YR-1998"
     COMPANY_NAME "swtdr34mz"
     BUNDLE_ID "com.swtdr34mz.jp8888"
