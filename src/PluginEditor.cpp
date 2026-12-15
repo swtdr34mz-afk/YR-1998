@@ -566,7 +566,11 @@ void JpEditor::fitLayout()
 JpEditor::~JpEditor() { JpProcessor::rememberUi(proc.uiScale.load(), proc.uiPalette.load()); }
 
 /* the "?": right beside the PHONE button, the same place in every plugin */
-void JpEditor::placeHelp() { help.placeBesidePhone(jp_ui::PanelView::phoneArea(), (float)shell.layoutW(), (float)shell.layoutH()); }
+void JpEditor::placeHelp()
+{   /* ? + Ko-fi centred between PHONE and the badge */
+    auto p = jp_ui::PanelView::phoneArea(); const float W = (float)shell.layoutW(), H = (float)shell.layoutH(), d = p.getHeight();
+    help.place((p.getRight() + juce::jmax(6.0f, d * 0.3f) + d * 0.5f + 17.0f * W / 2347.0f) / W, p.getCentreY() / H, d / W);
+}
 
 void JpEditor::resized()
 {
