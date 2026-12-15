@@ -1,15 +1,15 @@
 # Changes
 
 The newest first. Pull requests put their notes under "## Unreleased", each point on one line (the notes go into the
-- New: a small Ko-fi button beside the ? (and "Support me on Ko-fi" in its menu). <!-- no-announce -->
-- New: the Mac app has its own icon. <!-- no-announce -->
-- Fix: built with JUCE 8.0.15 (window under Wine). <!-- no-announce -->
 Discord post as they are; `[minor]` / `[major]` on a line for a bigger version step, `<!-- no-announce -->` for no
 post), and leave VERSION alone. After the merge into main the release is made by itself (auto-release.yml): it
 raises the version, renames "## Unreleased" to it, builds the downloads into the release, and the website and the
 Discord post follow.
 
 ## Unreleased
+- New: a small Ko-fi button beside the ? (and "Support me on Ko-fi" in its menu). <!-- no-announce -->
+- New: the Mac app has its own icon. <!-- no-announce -->
+- Fix: built with JUCE 8.0.15 (window under Wine). <!-- no-announce -->
 
 ## 0.6.13
 - Fix: envelope times and levels now take effect at once. Before, after a patch change or an automation jump they slid to the new value over a few dozen milliseconds, so a note played right after could get the old envelope (e.g. a slow pad attack heard as a hard hit).
