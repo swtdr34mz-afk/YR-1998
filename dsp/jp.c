@@ -379,8 +379,8 @@ static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
                 + sgnsq(bp(s, P_P_ENV)) * 48.0f * pe
                 + sgnsq(bp(s, P_P_LFO1)) * 12.0f * l1 + s->wheel * u(s, P_WHEEL_LFO) * 1.2f * l1
                 + sgnsq(bp(s, P_L2_PITCH)) * 12.0f * l2;
-    float f1 = clampf(n2f(pitch + vc[0].cents * 0.01f), 1.0f, sr * 0.45f);
-    float f2 = clampf(n2f(pitch + vc[1].cents * 0.01f + (float)(ch(s, P_O2_RANGE) - 24) + bp(s, P_O2_FINE) * 0.5f), 1.0f, sr * 0.45f);
+    float f1 = clampf(n2f(pitch + swtd_vcm_cents(&vc[0], pitch) * 0.01f), 1.0f, sr * 0.45f);
+    float f2 = clampf(n2f(pitch + swtd_vcm_cents(&vc[1], pitch) * 0.01f + (float)(ch(s, P_O2_RANGE) - 24) + bp(s, P_O2_FINE) * 0.5f), 1.0f, sr * 0.45f);
     float inc1 = f1 / sr, inc2 = f2 / sr;
 
     /* the filter */
