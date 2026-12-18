@@ -5,6 +5,7 @@
  * LEDs for a few choices (a click), small LCD windows for long lists (a click: the list; the wheel: the next).
  * Right-click: the host's menu. The sections flow into as many rows as the width needs, each row spread to fill it. */
 #include "PluginEditor.h"
+#include "SwtdGesture.h"
 #include "Art.h"
 #include "Theme.h"
 #include <cmath>
@@ -69,7 +70,7 @@ void PFader::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDeta
     int i = index();
     auto k = jp_param_info(i)->kind;
     float step = (k == PK_CHOICE || k == PK_SWITCH) ? 1.0f / juce::jmax(1.0f, jp_param_max(i)) : 1.0f / 127.0f;
-    begin(); setNorm(norm() + (w.deltaY > 0 ? step : -step)); end();
+    begin(); setNorm(norm() + ((swtd::wheelSteps(this, w) * step))); end();
 }
 
 void PLeds::paint(juce::Graphics &g)
@@ -127,7 +128,7 @@ void PSelect::mouseDown(const juce::MouseEvent &e)
 void PSelect::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w)
 {
     if (w.deltaY == 0.0f) return;
-    int d = w.deltaY > 0 ? -1 : 1;
+    int d = (-swtd::wheelSteps(this, w));
     begin(); setValue(value() + (float)d); end();
     repaint();
 }

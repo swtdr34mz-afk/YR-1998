@@ -6,6 +6,7 @@
  * window grows; under a section zoom the section is drawn again on its own, sharp); the knobs, faders, keys, LEDs and
  * the display are drawn as they change. */
 #include "PluginEditor.h"
+#include "SwtdGesture.h"
 #include "BinaryData.h"
 #include "Art.h"
 #include "Theme.h"
@@ -159,19 +160,19 @@ void PanelView::build()
     auto toggle = [&S, &P](int p) {
         return [&S, &P, p] {
             auto *par = P.param(p);
-            par->beginChangeGesture(); P.setValue(p, P.value(p) > 0.5f ? 0.0f : 1.0f); par->endChangeGesture();
+            swtd::gestureBegin(par); P.setValue(p, P.value(p) > 0.5f ? 0.0f : 1.0f); swtd::gestureEnd(par);
             S.touched(p);
         };
     };
     auto setTo = [&S, &P](int p, float v) {
-        return [&S, &P, p, v] { auto *par = P.param(p); par->beginChangeGesture(); P.setValue(p, v); par->endChangeGesture(); S.touched(p); };
+        return [&S, &P, p, v] { auto *par = P.param(p); swtd::gestureBegin(par); P.setValue(p, v); swtd::gestureEnd(par); S.touched(p); };
     };
     auto isVal = [&P](int p, int v) { return [&P, p, v] { return (int)std::lround(P.value(p)) == v ? 1.0f : 0.0f; }; };
     /* a key that steps a choice round (its LEDs show which) */
     auto stepper = [&S, &P](int p) {
         return [&S, &P, p] {
             int n = (int)jp_param_max(p) + 1, v = ((int)std::lround(P.value(p)) + 1) % n;
-            auto *par = P.param(p); par->beginChangeGesture(); P.setValue(p, (float)v); par->endChangeGesture(); S.touched(p);
+            auto *par = P.param(p); swtd::gestureBegin(par); P.setValue(p, (float)v); swtd::gestureEnd(par); S.touched(p);
         };
     };
     /* a tempo key: off, or the division chosen last (the VALUE dial picks another while the LCD shows it) */
@@ -179,7 +180,7 @@ void PanelView::build()
         return [&S, &P, p, def] {
             auto *par = P.param(p);
             int now = (int)std::lround(P.value(p));
-            par->beginChangeGesture(); P.setValue(p, now > 0 ? 0.0f : (float)def); par->endChangeGesture();
+            swtd::gestureBegin(par); P.setValue(p, now > 0 ? 0.0f : (float)def); swtd::gestureEnd(par);
             S.touched(p);
         };
     };
