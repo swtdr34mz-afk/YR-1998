@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+
+## 1.2
 - New: the preset menu opens your patch folder (Explorer, Finder or file manager) and imports patchs: .jp8888 files or a .zip of them. <!-- no-announce -->
 
 ## 1.1
