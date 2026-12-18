@@ -5,6 +5,7 @@
 #include "PluginEditor.h"
 #include "SwtdMidiLearn.h"
 #include "SwtdPresets.h"
+#include "PatchFolderIO.h"
 #include "BinaryData.h"
 #include "Art.h"
 #include "Theme.h"
@@ -442,11 +443,20 @@ void Shell::choosePatch(juce::Component *near)
         m.addSubMenu("USER", sub, true, nullptr, cur >= JP_NPRESETS);
     }
     m.addSeparator();
+    m.addItem(900001, "Open patch folder");
+    m.addItem(900002, "Import patchs... (.jp8888 files or a .zip)");
+    m.addSeparator();
     m.addItem(900000, "MPE (each note its own bend, pressure, slide)", true, proc.mpeOn.load());
     juce::Component::SafePointer<Shell> self(this);
     m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(near), [self](int r) {
         if (self == nullptr || r <= 0) return;
         if (r == 900000) { self->proc.mpeOn = !self->proc.mpeOn.load(); return; }
+        if (r == 900001) { pfio::open(self->proc.presetFolder()); return; }
+        if (r == 900002) {
+            auto *pr = &self->proc;
+            pfio::choose(*self, pr->presetFolder(), ".jp8888", "patch", [pr] { pr->loadUserPresets(); });
+            return;
+        }
         self->proc.loadPatch(r - 1);
         self->lastTouched = -1;
     });
