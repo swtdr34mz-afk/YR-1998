@@ -562,9 +562,10 @@ JpEditor::JpEditor(JpProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
 void JpEditor::fitLayout()
 {
     const float W = (float)shell.layoutW(), H = (float)shell.layoutH();
-    float s = juce::jlimit(0.25f, 1.2f, proc.uiScale.load());
+    const bool first = proc.uiScale.load() <= 0.0f;      /* (never set: 100 % and 70 % of the screen at most) */
+    float s = first ? 1.0f : juce::jlimit(0.25f, 1.2f, proc.uiScale.load());
     if (auto *d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay())
-        s = juce::jmin(s, (float)d->userArea.getHeight() * 0.9f / H, (float)d->userArea.getWidth() * 0.95f / W);
+        s = juce::jmin(s, (float)d->userArea.getHeight() * (first ? 0.7f : 0.9f) / H, (float)d->userArea.getWidth() * (first ? 0.7f : 0.95f) / W);
     s = juce::jmax(0.25f, s);
     ready = false;
     getConstrainer()->setFixedAspectRatio((double)W / H);

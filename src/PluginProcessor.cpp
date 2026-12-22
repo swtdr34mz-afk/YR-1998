@@ -111,8 +111,8 @@ static juce::File settingsFile()
 }
 float JpProcessor::lastScale()
 {
-    if (auto xml = juce::XmlDocument::parse(settingsFile())) return (float)juce::jlimit(0.25, 1.2, xml->getDoubleAttribute("uiScale", 1.2));
-    return 1.2f;   /* (never set: as large as the screen allows - the editor keeps it inside the screen) */
+    if (auto xml = juce::XmlDocument::parse(settingsFile())) if (xml->getDoubleAttribute("uiScale", 0.0) > 0.0) return (float)juce::jlimit(0.25, 1.2, xml->getDoubleAttribute("uiScale"));
+    return 0.0f;   /* (0: never set - the editor then takes 70 % of the screen at most) */
 }
 int JpProcessor::lastPalette()
 {
@@ -123,7 +123,7 @@ void JpProcessor::rememberUi(float s, int palette)
 {
     juce::XmlElement xml("JP8888SETTINGS");
     if (auto old = juce::XmlDocument::parse(settingsFile())) xml = *old;
-    xml.setAttribute("uiScale", (double)juce::jlimit(0.25f, 1.2f, s));
+    if (s > 0.0f) xml.setAttribute("uiScale", (double)juce::jlimit(0.25f, 1.2f, s));
     xml.setAttribute("uiPalette", palette);
     settingsFile().getParentDirectory().createDirectory();
     xml.writeTo(settingsFile());
@@ -415,7 +415,7 @@ void JpProcessor::getStateInformation(juce::MemoryBlock &dest)
     xml->setAttribute("program", program);
     xml->setAttribute("hostProgram", hostProgram);
     xml->setAttribute("patchName", patchName(program));
-    xml->setAttribute("uiScale", (double)uiScale.load());
+    if (uiScale.load() > 0.0f) xml->setAttribute("uiScale", (double)uiScale.load());
     xml->setAttribute("mpe", mpeOn.load());
     xml->setAttribute("uiPalette", uiPalette.load());
     copyXmlToBinary(*xml, dest);
@@ -450,7 +450,7 @@ void JpProcessor::setStateInformation(const void *data, int size)
     if (savedName.isNotEmpty() && program >= JP_NPRESETS && patchName(program) != savedName)
         for (int i = JP_NPRESETS; i < numPatches(); i++)
             if (patchName(i) == savedName) { program = i; break; }
-    uiScale.store((float)juce::jlimit(0.25, 1.2, xml->getDoubleAttribute("uiScale", (double)lastScale())));
+    uiScale.store(xml->getDoubleAttribute("uiScale", 0.0) > 0.0 ? (float)juce::jlimit(0.25, 1.2, xml->getDoubleAttribute("uiScale")) : lastScale());
     uiPalette.store(juce::jlimit(0, 1, xml->getIntAttribute("uiPalette", lastPalette())));
     auto mlState = juce::ValueTree::fromXml(*xml);
     midiLearn.load(mlState, *this);
