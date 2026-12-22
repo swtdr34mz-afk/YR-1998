@@ -93,6 +93,9 @@ public:
 
     /* for the panel (written each block) */
     std::atomic<float> meter{0.0f};
+    static constexpr int SCOPE = 4096;
+    float scope[SCOPE] = {};                 /* the last samples out (the studio view's screen; a torn read only shows) */
+    std::atomic<int> scopeAt{0};
     std::atomic<int> voices{0}, overload{0}, arpStep{-1};
     std::atomic<float> lfoShown[2];
     std::atomic<int> midiActivity{0};

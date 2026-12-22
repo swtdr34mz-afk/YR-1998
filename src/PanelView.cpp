@@ -345,14 +345,14 @@ void PanelView::build()
         }
         /* (three keys, the two below in the gaps between them) */
         struct PK { const char *n; float px, py; };
-        const PK pk[5] = { { "dec", 610, 134 }, { "inc", 696, 134 }, { "faders", 782, 134 }, { "write", 653, 240 }, { "compare", 739, 240 } };
+        const PK pk[5] = { { "dec", 610, 134 }, { "inc", 696, 134 }, { "studio", 782, 134 }, { "write", 653, 240 }, { "compare", 739, 240 } };
         for (int k = 0; k < 5; k++) {
             std::function<void()> f;
             std::function<float()> l = [] { return 0.0f; };
             switch (k) {
             case 0: f = [&S] { S.stepPatch(-1); }; break;
             case 1: f = [&S] { S.stepPatch(1); }; break;
-            case 2: f = [&S] { S.setPalette(!S.paletteOpen()); }; l = [&S] { return S.paletteOpen() ? 1.0f : 0.0f; }; break;
+            case 2: f = [&S] { S.setStudio(!S.studioOpen()); }; l = [&S] { return S.studioOpen() ? 1.0f : 0.0f; }; break;
             case 3: f = [&S] { S.startWrite(); }; break;
             default: f = [&S, &P] { P.toggleCompare(); S.lastTouched = -1; S.message.clear(); }; l = [&P] { return P.comparing ? 1.0f : 0.0f; }; break;
             }

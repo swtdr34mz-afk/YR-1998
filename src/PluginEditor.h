@@ -6,8 +6,8 @@
  * envelopes on faders; CONTROL, VOLUME, the PATCH section (the display, VALUE, the patch keys) and the ARPEGGIATOR.
  * A knob, a fader or a key for each function - no menus.
  *
- * FADERS swaps the panel for the fader page (as on JD-NEIN, SCHULTZ, SUPERLOVA): every parameter on a fader, an LED
- * list or a small window, at the same size. A section's name: click it (a magnifier shows under the mouse), it comes
+ * STUDIO swaps the panel for the studio view: every parameter on one screen of glass and light, with the waves, the
+ * filter and the envelopes as curves to drag, at the same size. A section's name: click it (a magnifier shows under the mouse), it comes
  * up as large as the window allows, sharp and playable; the X, ESC, a click beside it or on its name again: back.
  *
  * Every knob: drag (Shift: fine), double-click (its default), the wheel; right-click: the host's own menu for it
@@ -242,47 +242,109 @@ private:
     float startV = 0;
 };
 
-class PLeds : public Control
+/* --------------------------------------------------------------------------------- STUDIO VIEW --- */
+/* a knob with its light running round it; its name can follow the wave chosen */
+class SKnob : public Control
 {
 public:
-    PLeds(Shell &s, int p, juce::String l, juce::StringArray n) : Control(s, [p] { return p; }, std::move(l)), names(std::move(n)) {}
+    SKnob(Shell &s, std::function<int()> t, juce::String label, juce::Colour c, float d);
+    void paint(juce::Graphics &) override;
+    void mouseDown(const juce::MouseEvent &) override;
+    void mouseDrag(const juce::MouseEvent &) override;
+    void mouseUp(const juce::MouseEvent &) override;
+    void mouseDoubleClick(const juce::MouseEvent &e) override { if (!e.mods.isPopupMenu()) resetToDefault(); }
+    void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &) override;
+    bool hitTest(int x, int y) override;
+    juce::Colour colour;
+    float diameter;
+    std::function<juce::String()> shownName;
+private:
+    float startV = 0;
+};
+/* a fader of light */
+class SFader : public Control
+{
+public:
+    SFader(Shell &s, std::function<int()> t, juce::String label, juce::Colour c) : Control(s, std::move(t), std::move(label)), colour(c) {}
+    void paint(juce::Graphics &) override;
+    void mouseDown(const juce::MouseEvent &) override;
+    void mouseDrag(const juce::MouseEvent &) override;
+    void mouseUp(const juce::MouseEvent &) override;
+    void mouseDoubleClick(const juce::MouseEvent &e) override { if (!e.mods.isPopupMenu()) resetToDefault(); }
+    void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &) override;
+    juce::Colour colour;
+private:
+    juce::Rectangle<float> track() const;
+    float startV = 0;
+};
+/* a row of choices (one name: a switch) */
+class SChoice : public Control
+{
+public:
+    SChoice(Shell &s, std::function<int()> t, juce::String label, juce::StringArray n, juce::Colour c) : Control(s, std::move(t), std::move(label)), names(std::move(n)), colour(c) {}
     void paint(juce::Graphics &) override;
     void mouseDown(const juce::MouseEvent &) override;
     juce::StringArray names;
-    static constexpr float ROW = 28.0f, PAD = 4.0f;   /* (PAD: room for the glow above and below) */
+    juce::Colour colour;
 };
-
-class PSelect : public Control
+/* a long list: a click opens it, the wheel steps */
+class SSelect : public Control
 {
 public:
-    PSelect(Shell &s, std::function<int()> t, juce::String l) : Control(s, std::move(t), std::move(l)) {}
+    SSelect(Shell &s, std::function<int()> t, juce::String label, juce::Colour c) : Control(s, std::move(t), std::move(label)), colour(c) {}
     void paint(juce::Graphics &) override;
     void mouseDown(const juce::MouseEvent &) override;
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &) override;
+    juce::Colour colour;
 };
-
-class Palette : public juce::Component
+/* the graphs: drawn again when their signature changes */
+class Graph : public juce::Component
 {
 public:
-    explicit Palette(Shell &s);
-    void layout(float width, float height);
+    explicit Graph(Shell &s) : shell(s) {}
+    virtual juce::String signature() const = 0;
+    void tick() { auto n = signature(); if (n != sig) { sig = n; repaint(); } }
+    void mouseExit(const juce::MouseEvent &) override { if (hover >= 0) { hover = -1; repaint(); } }
+protected:
+    Shell &shell;
+    juce::String sig;
+    int hover = -1, drag = -1;
+    std::vector<int> held;                   /* (the parameters whose gesture is open) */
+    void hold(std::initializer_list<int> ps);
+    void release();
+    void move(int p, float v);
+};
+class StudioView : public juce::Component
+{
+public:
+    explicit StudioView(Shell &s);
     void paint(juce::Graphics &) override;
-    void paintOverChildren(juce::Graphics &) override;
+    void mouseDown(const juce::MouseEvent &) override;
+    void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &) override;
     void tick();
-    Vfd vfd;                                 /* (the same display as the panel's) */
-    Button back;                             /* PANEL: the panel again */
+    std::vector<Control *> controls;
+    juce::Rectangle<int> patchArea() const { return patchBox.toNearestInt(); }
 private:
     Shell &shell;
-    float w = 0, h = 0;
-    juce::Rectangle<float> head;
-    std::vector<std::unique_ptr<Control>> ctrls;
-    struct Band { juce::Rectangle<float> r; juce::String title; };
-    std::vector<Band> bands;
-    struct Label { juce::Point<float> at; juce::String s; };
+    std::vector<std::unique_ptr<juce::Component>> owned;
+    std::vector<Graph *> graphs;
+    std::vector<juce::Component *> live;     /* (drawn every tick: the signal, the lamps) */
+    struct Card { juce::Rectangle<float> r; juce::String title, code; juce::Colour c; };
+    std::vector<Card> cards;
+    struct Label { juce::Rectangle<float> r; juce::String s; float size; juce::Colour c; int just; };
     std::vector<Label> labels;
-    std::vector<juce::Rectangle<float>> slots;
-    juce::Image bg;
-    float bgScale = 0;
+    juce::Rectangle<float> patchBox;
+    juce::Image backdrop;
+    float backdropScale = 0;
+    juce::String barSig;
+    SKnob *knob(int p, const juce::String &label, float cx, float cy, float d, juce::Colour c);
+    SFader *fader(int p, const juce::String &label, float cx, float y, float h, juce::Colour c);
+    SChoice *choice(int p, const juce::String &label, juce::StringArray names, juce::Rectangle<float> r, juce::Colour c);
+    SSelect *select(int p, const juce::String &label, juce::Rectangle<float> r, juce::Colour c);
+    void button(const juce::String &text, juce::Rectangle<float> r, juce::Colour c, std::function<void()> f, std::function<bool()> lit = {});
+    template <class T, class... A> T *graph(juce::Rectangle<float> r, A &&...a);
+    void build();
+    juce::String barSignature() const;
 };
 
 /* the whole window */
@@ -295,8 +357,8 @@ public:
     JpProcessor &proc;
     int layoutW() const { return (int)panel.width(); }
     int layoutH() const { return (int)panel.height(); }
-    bool paletteOpen() const { return proc.uiPalette.load() == 1; }
-    void setPalette(bool open);
+    bool studioOpen() const { return proc.uiPalette.load() == 1; }
+    void setStudio(bool open);
     std::function<void()> onLayout;
 
     int lfo2Dst = 0;         /* LFO 2's DEPTH: 0 pitch, 1 filter, 2 amp */
@@ -314,7 +376,7 @@ public:
     void watch();
     juce::String context(int index) const;
     void showHostMenu(int param);
-    void choosePatch(juce::Component *near);
+    void choosePatch(juce::Component *near, juce::Rectangle<int> area = {});   /* area: in near's coordinates */
     void stepPatch(int d);
     void startWrite();
     void valueStep(int d, bool fine);
@@ -322,7 +384,7 @@ public:
 
     void resized() override;
 
-    Palette palette;
+    StudioView studio;
     PanelView panel;
     szoom::Driver zoom;
     std::unique_ptr<juce::TextEditor> nameEntry;

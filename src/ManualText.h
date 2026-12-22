@@ -69,7 +69,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "The display", "Click: the list. Wheel: next patch." },
     { 'R', "value", "Steps the last parameter; otherwise the patch." },
     { 'R', "dec, inc, write, compare", "Back; forward; save (Documents / YR-1998 / Patches); saved against edited." },
-    { 'R', "faders", "Every parameter at once." },
+    { 'R', "studio", "STUDIO VIEW: every parameter on one screen, with curves you can drag." },
     { 'S', "Arpeggiator", "" },
     { 'P', "With beat patterns.", "" },
     { 'R', "on, hold, host sync", "Start; latch; the DAW's tempo." },

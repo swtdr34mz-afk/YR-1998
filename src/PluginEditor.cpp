@@ -305,14 +305,13 @@ void Vfd::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails
 
 /* ------------------------------------------------------------------------------------ shell --- */
 Shell::Shell(JpProcessor &p)
-    : proc(p), palette(*this), panel(*this),
+    : proc(p), studio(*this), panel(*this),
       zoom(*this, panel, PanelView::W, PanelView::H, jp_theme::TITLE, jp_theme::TITLE, &panel.sharp)
 {
-    addChildComponent(palette);
+    addChildComponent(studio);
     addAndMakeVisible(panel);
-    palette.layout(panel.width(), panel.height());
-    palette.setVisible(paletteOpen());
-    panel.setVisible(!paletteOpen());
+    studio.setVisible(studioOpen());
+    panel.setVisible(!studioOpen());
     zoom.setPanelSize(panel.width(), panel.height());
     refreshZoom();
     setSize(layoutW(), layoutH());
@@ -320,11 +319,11 @@ Shell::Shell(JpProcessor &p)
     startTimerHz(30);
 }
 
-void Shell::setPalette(bool open)
+void Shell::setStudio(bool open)
 {
     zoom.zoomTo(-1);
     proc.uiPalette.store(open ? 1 : 0);
-    palette.setVisible(open);
+    studio.setVisible(open);
     panel.setVisible(!open);
     resized();
     if (onLayout) onLayout();
@@ -333,7 +332,7 @@ void Shell::setPalette(bool open)
 void Shell::resized()
 {
     panel.setBounds(0, 0, (int)panel.width(), (int)panel.height());
-    palette.setBounds(0, 0, (int)panel.width(), (int)panel.height());
+    studio.setBounds(0, 0, (int)panel.width(), (int)panel.height());
     zoom.resized();
 }
 void Shell::refreshZoom() { zoom.setSections(swtd::HelpSettings::zoom() ? panel.zoomSections() : std::vector<szoom::Section>()); }
@@ -401,7 +400,7 @@ juce::String Shell::programNumber(int prog) const
     return "U" + juce::String(prog - JP_NPRESETS + 1).paddedLeft('0', 2);
 }
 
-void Shell::choosePatch(juce::Component *near)
+void Shell::choosePatch(juce::Component *near, juce::Rectangle<int> area)
 {
     juce::PopupMenu m;
     juce::StringArray cats;
@@ -426,7 +425,9 @@ void Shell::choosePatch(juce::Component *near)
     m.addSeparator();
     m.addItem(900000, "MPE (each note its own bend, pressure, slide)", true, proc.mpeOn.load());
     juce::Component::SafePointer<Shell> self(this);
-    m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(near), [self](int r) {
+    auto opt = juce::PopupMenu::Options().withTargetComponent(near);
+    if (!area.isEmpty()) opt = opt.withTargetScreenArea(near->localAreaToGlobal(area));
+    m.showMenuAsync(opt, [self](int r) {
         if (self == nullptr || r <= 0) return;
         if (r == 900000) { self->proc.mpeOn = !self->proc.mpeOn.load(); return; }
         if (r == 900001) { pfio::open(self->proc.presetFolder()); return; }
@@ -470,8 +471,7 @@ void Shell::startWrite()
         nameEntry->onEscapeKey = [this] { nameEntry->setVisible(false); };
         nameEntry->onFocusLost = [this] { nameEntry->setVisible(false); };
     }
-    juce::Component &disp = paletteOpen() ? (juce::Component &)palette.vfd : (juce::Component &)panel.vfd;
-    auto b = getLocalArea(&disp, disp.getLocalBounds());
+    auto b = studioOpen() ? getLocalArea(&studio, studio.patchArea()) : getLocalArea(&panel.vfd, panel.vfd.getLocalBounds());
     nameEntry->setBounds(juce::Rectangle<int>(b.getX(), b.getBottom() + 14, juce::jmax(b.getWidth(), 520), 76).constrainedWithin(getLocalBounds()));
     juce::String nm = proc.getProgramName(proc.currentPatch());
     nameEntry->setText(nm == "Init Patch" ? "" : nm, false);
@@ -498,7 +498,7 @@ void Shell::valueStep(int d, bool fine)
     touched(p);
 }
 
-void Shell::timerCallback() { if (palette.isVisible()) palette.tick(); else panel.tick(); }
+void Shell::timerCallback() { if (studio.isVisible()) studio.tick(); else panel.tick(); }
 
 /* ----------------------------------------------------------------------------------- editor --- */
 JpEditor::JpEditor(JpProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
@@ -557,6 +557,10 @@ JpEditor::~JpEditor() { JpProcessor::rememberUi(proc.uiScale.load(), proc.uiPale
 /* the "?": right beside the PHONE button, the same place in every plugin */
 void JpEditor::placeHelp()
 {   /* ? + Ko-fi centred between PHONE and the badge */
+    if (shell.studioOpen()) {   /* the studio view: in the bar, midway between COMPARE and PANEL */
+        help.place((2305.0f - 24.0f) / (float)shell.layoutW(), 68.0f / (float)shell.layoutH(), 38.0f / (float)shell.layoutW());
+        return;
+    }
     auto p = jp_ui::PanelView::phoneArea(); const float W = (float)shell.layoutW(), H = (float)shell.layoutH(), d = p.getHeight();
     help.place((p.getRight() + juce::jmax(6.0f, d * 0.3f) + d * 0.5f + 17.0f * W / 2347.0f) / W, p.getCentreY() / H, d / W);
 }

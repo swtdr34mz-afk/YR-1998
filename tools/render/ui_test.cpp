@@ -61,12 +61,40 @@ int main()
         sh.zoom.zoomTo(0);
         check(sh.zoom.zoomedSection() == -1, "its name again: back");
         int h0 = sh.layoutH();
-        sh.setPalette(true);
-        check(sh.layoutH() == h0 && sh.palette.isVisible() && !sh.panel.isVisible(), "FADERS: the fader page in the panel's place, the same size");
+        sh.setStudio(true);
+        check(sh.layoutH() == h0 && sh.studio.isVisible() && !sh.panel.isVisible(), "STUDIO: the studio view in the panel's place, the same size");
         proc.setValue(P_F_CUT, 0.3f);
-        check(std::abs(proc.value(P_F_CUT) - 0.3f) < 0.01f, "the fader page and the panel: one value");
-        sh.setPalette(false);
-        check(sh.layoutH() == h0 && sh.panel.isVisible() && !sh.palette.isVisible(), "PANEL: the panel again");
+        check(std::abs(proc.value(P_F_CUT) - 0.3f) < 0.01f, "the studio view and the panel: one value");
+        {   /* a drag on the curves and the faders of light, as the mouse does it; inside every control's edge it is that control */
+            auto drag = [&](juce::Point<float> a, juce::Point<float> b) {
+                auto *c = sh.studio.getComponentAt(a.toInt());
+                if (c == nullptr || c == &sh.studio) return false;
+                auto src = juce::Desktop::getInstance().getMainMouseSource(); auto t = juce::Time::getCurrentTime();
+                auto la = c->getLocalPoint(&sh.studio, a), lb = c->getLocalPoint(&sh.studio, b);
+                auto ev = [&](juce::Point<float> p, bool moved) { return juce::MouseEvent(src, p, juce::ModifierKeys::leftButtonModifier, 0, 0, 0, 0, 0, c, c, t, la, t, 1, moved); };
+                c->mouseMove(ev(la, false)); c->mouseDown(ev(la, false)); c->mouseDrag(ev(lb, true)); c->mouseUp(ev(lb, true));
+                return true;
+            };
+            proc.setValue(P_F_CUT, 0.5f); proc.setValue(P_F_RES, 0.2f);
+            check(drag({ 300, 900 }, { 400, 860 }) && proc.value(P_F_CUT) > 0.55f && proc.value(P_F_RES) > 0.25f, "studio: the filter's curve dragged (cutoff up, resonance up)");
+            proc.setValue(P_A_A, 0.0f); proc.setValue(P_A_S, 0.5f);
+            check(drag({ 1896, 644 }, { 1996, 644 }) && proc.value(P_A_A) > 0.3f, "studio: the amp envelope's attack dragged");
+            const float w0 = proc.value(P_O1_C1);
+            check(drag({ 180, 400 }, { 120, 400 }) && proc.value(P_O1_C1) < w0, "studio: OSC 1's wave dragged (control 1)");
+            std::vector<bool> has((size_t)JP_NPARAM, false); bool edges = true;
+            for (auto *c : sh.studio.controls) {
+                has[(size_t)c->index()] = true;
+                auto r = c->getBounds();
+                auto *hit = sh.studio.getComponentAt(r.getCentreX(), r.getY() + juce::jmin(r.getHeight() / 2, 58));
+                if (hit != c) { std::printf("       another control over '%s'\n", c->label.toRawUTF8()); edges = false; }
+            }
+            check(edges, "studio: no control under another");
+            bool all = true;
+            for (int i = 0; i < JP_NPARAM; i++) if (!has[(size_t)i]) { std::printf("       not there: %s\n", jp_param_info(i)->id); all = false; }
+            check(all, "studio: every parameter has its control");
+        }
+        sh.setStudio(false);
+        check(sh.layoutH() == h0 && sh.panel.isVisible() && !sh.studio.isVisible(), "PANEL: the panel again");
     }
     {
         JpProcessor proc;

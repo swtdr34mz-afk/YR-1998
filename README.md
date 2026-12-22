@@ -45,10 +45,10 @@ VST3 for Windows, VST3 / AU / Standalone for the Mac (with an installer), VST3 /
 
 ![Section-Zoom](docs/zoom.jpg)
 
-- **FADERS** (im PATCH-Feld) schaltet auf die Fader-Seite um – wie bei JD-NEIN, SCHULTZ und SUPERLOVA, in derselben
-  Fenstergröße: alle Parameter auf einmal, ohne Auswahl. **PANEL** schaltet zurück.
+- **STUDIO** (im PATCH-Feld) schaltet auf die STUDIO VIEW um: alle Parameter auf einem Schirm, Wellenformen, Filter und
+  Hüllkurven als Kurven zum Ziehen, dazu Signal und Stimmen live. **PANEL** schaltet zurück.
 
-![YR-1998 mit Fadern](docs/panel-faders.jpg)
+![YR-1998 STUDIO VIEW](docs/studio.jpg)
 
 - Die Fenstergröße (an der Ecke ziehen) merkt sich das Plugin – im Projekt und für die nächste Instanz.
 

@@ -7,9 +7,10 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
-- New colour: the panel, the fader page and the MPC pages are now in a deep midnight blue instead of green
+- New colour: the panel and the MPC pages are now in a deep midnight blue instead of green
 - More room: the panel is larger, every section on one grid, the faders further apart, EFFECTS over its whole width
 - Knobs, fader caps, keys, LEDs, screws and the display are now modelled and rendered in 3D, each with its own wear; the glass mirrors a window, a little dust and a hair here and there
+- STUDIO VIEW replaces the fader page: every parameter on one screen, the waves, the filter and the envelopes as curves you can drag, faders of light, the live signal and the voices (the STUDIO key in the PATCH section)
 - The glow of the red LEDs is round everywhere (it was cut off at the lists' edges)
 
 ## 2.1

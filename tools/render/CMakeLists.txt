@@ -15,7 +15,7 @@ else()
     FetchContent_MakeAvailable(juce)
 endif()
 set(R ${CMAKE_CURRENT_SOURCE_DIR}/../..)
-set(SRCS ${R}/swtd-remote/SwtdRemote.cpp ${R}/src/PluginProcessor.cpp ${R}/src/PluginEditor.cpp ${R}/src/PanelView.cpp ${R}/src/Palette.cpp ${R}/src/Art.cpp ${R}/src/Parts.cpp
+set(SRCS ${R}/swtd-remote/SwtdRemote.cpp ${R}/src/PluginProcessor.cpp ${R}/src/PluginEditor.cpp ${R}/src/PanelView.cpp ${R}/src/Fader.cpp ${R}/src/StudioView.cpp ${R}/src/Art.cpp ${R}/src/Parts.cpp
     ${R}/dsp/jp.c ${R}/dsp/params.c ${R}/dsp/presets.c ${R}/dsp/fx.c)
 file(GLOB JP_PARTS CONFIGURE_DEPENDS ${R}/res/parts/*.png)
 juce_add_binary_data(JPRenderData SOURCES ${JP_PARTS}

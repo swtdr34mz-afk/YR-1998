@@ -969,3 +969,5 @@ void jp_slide(jp_t *u, int ch, float x)
     u->ch_slide[ch] = (x < 0 ? 0 : x > 1 ? 1 : x) - 0.5f;
     for (int k = 0; k < JP_MAXVOICE; k++) if (u->vo[k].ch == ch) u->vo[k].mslide = u->ch_slide[ch];
 }
+
+const float *jp_beat_gates(int b) { return BEATS[b < 0 ? 0 : b >= JP_NBEAT ? JP_NBEAT - 1 : b].gate; }
