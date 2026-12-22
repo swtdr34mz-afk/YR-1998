@@ -238,7 +238,7 @@ public:
     void paint(juce::Graphics &) override;
     void mouseDown(const juce::MouseEvent &) override;
     juce::StringArray names;
-    static constexpr float ROW = 21.0f;
+    static constexpr float ROW = 21.0f, PAD = 4.0f;   /* (PAD: room for the glow above and below) */
 };
 
 class PSelect : public Control

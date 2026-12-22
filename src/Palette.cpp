@@ -78,8 +78,8 @@ void PLeds::paint(juce::Graphics &g)
     int sel = (int)std::lround(value());
     g.setFont(Fonts::get().print(16.0f));
     for (int i = 0; i < names.size(); i++) {
-        float y = ROW * 0.5f + ROW * (float)i;
-        jp_art::led(g, { 14.0f, y }, 4.5f, C_LED, i == sel ? 1.0f : 0.0f);
+        float y = PAD + ROW * 0.5f + ROW * (float)i;
+        jp_art::led(g, { 14.0f, y }, 4.5f, C_LED, i == sel ? 1.0f : 0.0f, 14.0f);
         g.setColour(i == sel ? C_INK : C_INK.withAlpha(0.7f));
         g.drawText(names[i], juce::Rectangle<float>(27.0f, y - ROW * 0.5f, (float)getWidth() - 27.0f, ROW), juce::Justification::centredLeft);
     }
@@ -87,7 +87,7 @@ void PLeds::paint(juce::Graphics &g)
 void PLeds::mouseDown(const juce::MouseEvent &e)
 {
     if (hostMenu(e)) return;
-    int i = juce::jlimit(0, names.size() - 1, (int)(e.position.y / ROW));
+    int i = juce::jlimit(0, names.size() - 1, (int)((e.position.y - PAD) / ROW));
     begin(); setValue((float)i); end();
     repaint();
 }
@@ -226,7 +226,7 @@ void Palette::layout(float width, float height)
                     addAndMakeVisible(*f); ctrls.push_back(std::move(f));
                 } else if (c.kind == 1) {
                     auto l = std::make_unique<PLeds>(shell, p, c.l, c.names);
-                    l->setBounds((int)(cx + 1), (int)(cy + 28), (int)(cw - 8), (int)(PLeds::ROW * (float)c.names.size()) + 4);
+                    l->setBounds((int)(cx + 1), (int)(cy + 28 - PLeds::PAD), (int)(cw - 8), (int)(PLeds::ROW * (float)c.names.size() + 2 * PLeds::PAD));
                     labels.push_back({ { cx + cw * 0.5f, cy + 14.0f }, c.l });
                     addAndMakeVisible(*l); ctrls.push_back(std::move(l));
                 } else {

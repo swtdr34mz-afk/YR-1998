@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- New colour: the panel, the fader page and the MPC pages are now in a deep midnight blue instead of green
+- The glow of the red LEDs is round everywhere (it was cut off at the lists' edges)
 
 ## 2.1
 - The window opens smaller the first time: at most 70 % of the screen, so it fits inside a DAW's own frame; a size you have set yourself stays as it is <!-- no-announce -->

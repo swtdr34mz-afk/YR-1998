@@ -276,12 +276,13 @@ void jack(juce::Graphics &g, juce::Point<float> c, float r)
     g.setColour(Colour(0x30ffffff)); g.drawEllipse(c.x - h, c.y - h, h * 2, h * 2, 0.6f);
 }
 
-void led(juce::Graphics &g, juce::Point<float> c, float r, Colour col, float on)
+void led(juce::Graphics &g, juce::Point<float> c, float r, Colour col, float on, float room)
 {
     on = juce::jlimit(0.0f, 1.0f, on);
     if (on > 0.02f) {
-        juce::ColourGradient glow(col.withAlpha(0.55f * on), c.x, c.y, col.withAlpha(0.0f), c.x + r * 4.5f, c.y, true);
-        g.setGradientFill(glow); g.fillEllipse(c.x - r * 4.5f, c.y - r * 4.5f, r * 9, r * 9);
+        const float gr = juce::jmin(r * 4.5f, room);     /* (it ends inside the control: no square edge) */
+        juce::ColourGradient glow(col.withAlpha(0.55f * on), c.x, c.y, col.withAlpha(0.0f), c.x + gr, c.y, true);
+        g.setGradientFill(glow); g.fillEllipse(c.x - gr, c.y - gr, gr * 2, gr * 2);
     }
     g.setColour(Colour(0xc0000000)); g.fillEllipse(c.x - r - 0.8f, c.y - r - 0.6f, r * 2 + 1.6f, r * 2 + 1.6f);
     Colour off = col.withMultipliedBrightness(0.28f).withMultipliedSaturation(0.7f);

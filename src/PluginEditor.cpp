@@ -235,7 +235,7 @@ void LedList::paint(juce::Graphics &g)
     for (int i = 0; i < names.size(); i++) {
         float y = PAD + rowH * 0.5f + rowH * (float)i;
         /* (the LED well inside: its glow is never cut off at the list's edge) */
-        jp_art::led(g, { 18.0f, y }, 5.0f, jp_theme::LED, i == sel ? 1.0f : 0.0f);
+        jp_art::led(g, { 18.0f, y }, 5.0f, jp_theme::LED, i == sel ? 1.0f : 0.0f, 18.0f);
         auto r = juce::Rectangle<float>(34.0f, y - rowH * 0.5f, (float)getWidth() - 34.0f, rowH);
         g.setColour(Colour(0x30000000)); g.drawText(names[i], r.translated(0.6f, 0.8f), juce::Justification::centredLeft, false);
         g.setColour(jp_theme::PRINT.withAlpha(i == sel ? 1.0f : 0.82f)); g.drawText(names[i], r, juce::Justification::centredLeft, false);

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (YR-1998) */
-/* YR-1998's MPC skin, drawn with the VST3's own art (src/Art.cpp: the green lacquer with its black printed boxes, the
+/* YR-1998's MPC skin, drawn with the VST3's own art (src/Art.cpp: the blue lacquer with its black printed boxes, the
  * fluted knobs, the slider caps and slots, the rubber keys with their red LEDs; src/Theme.h: the colours): each page
  * laid out as sections side by side, filling the screen (the knobs as large as their cell allows, for a finger on the
  * MPC Live 3's small screen), then cut up: its background (the lacquer, the boxes, titles and names, the knobs'
