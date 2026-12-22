@@ -14,6 +14,20 @@
 #define CHUNK 16                         /* samples between the modulation's updates */
 #define FBN 8192                         /* the feedback oscillator's delay line */
 
+#include "jp_law.h"
+/* The voices run at twice the plug-in's rate (88.2 / 96 kHz: the original's DSPs run at 88.2) and come down through a
+ * half-band low-pass. JP_OS 1 leaves that out (slow processors); a host already at 88.2 kHz or more needs none. */
+#ifndef JP_OS
+#if defined(__arm__) && !defined(__aarch64__)
+#define JP_OS 1                          /* (the 32-bit MPCs) */
+#else
+#define JP_OS 2
+#endif
+#endif
+#define JP_VOICE_GAIN 0.50f              /* a voice in the mix */
+#define HB_N 24                          /* the half-band: taps to each side of its middle that are not 0 */
+
+static void half_band_make(struct jp *s);
 float jp_tempo_of(float v);
 
 typedef struct { int stage; float lvl; } env_t;      /* 0 idle, 1 attack, 2 decay, 3 sustain, 4 release */
@@ -23,10 +37,10 @@ typedef struct {
     unsigned age;
     float vel, pan, uni;                 /* uni: its unison offset (semitones) */
     float pitch, target;                 /* semitones (glide) */
-    float ph[7], ph2, tph[3], ph2s;
+    float ph[7], ph2, phm;               /* phm: OSC 1's cycle as SYNC takes it */
     float hp_x, hp_y;                    /* the super saw's high-pass at its own pitch */
-    float fb[FBN]; int fbw; float fb_lp;
-    float n_lp, n_s1, n_s2, n2_lp;       /* noise colour, its resonance; osc 2's noise */
+    float fb[FBN]; int fbw; float fb_dc;
+    float n1a, n1b, n2a, n2b;            /* the noise waves' own resonant low-pass (osc 1, osc 2) */
     float s1a, s1b, s2a, s2b;            /* the filter's two stages */
     env_t pe, fe, ae;
     float fade;                          /* LFO 1's fade in (0..1) */
@@ -42,6 +56,8 @@ typedef struct { float step, swing; int adv; float gate[16], vel[16]; } beat_t;
 
 struct jp {
     float sr, v[JP_NPARAM];
+    int os;                              /* the voices' oversampling (1 or 2), its half-band and its memory */
+    float hb[HB_N], hbm[2][4 * HB_N];    /* (4 HB_N - 1 inputs back) */
     float tg[JP_NPARAM], s1[JP_NPARAM];   /* the knobs' targets and the first of two smoothing stages (v: the second) */
     int sm_live;                         /* (rendering: knobs glide from now on) */
     voice_t vo[JP_MAXVOICE];
@@ -94,7 +110,6 @@ static inline float fast_tanh(float x)
     return x * (27.0f + x2) / (27.0f + 9.0f * x2);
 }
 static inline float n2f(float n) { return 440.0f * exp2f((n - 69.0f) / 12.0f); }
-static float env_time(float v) { return 0.0008f + 9.5f * v * v * v; }           /* 0.8 ms .. 9.5 s (the middle: 1.2 s) */
 
 static inline float blep(float t, float dt)
 {
@@ -184,6 +199,7 @@ void jp_set_rate(jp_t *s, float sr)
     if (sr < 8000.0f) sr = 44100.0f;
     if (sr != s->sr) { jp_fx_free(&s->fx); jp_fx_init(&s->fx, sr); }
     s->sr = sr;
+    half_band_make(s);
     for (int i = 0; i < JP_MAXVOICE; i++) { uint32_t r = s->vo[i].rnd; memset(&s->vo[i], 0, sizeof(voice_t)); s->vo[i].rnd = r; }
     s->arp_n = 0; s->arp_sounding = 0; s->nstack = 0;
     jp_fx_clear(&s->fx);
@@ -255,42 +271,40 @@ static void env_gate(env_t *e, int retrig)
     if (retrig || e->stage == 0) e->stage = 1;
     else if (e->stage == 4) e->stage = 1;
 }
-static inline float env_tick(env_t *e, float a, float d, float sus, float r, float dt)
+/* one step of an envelope; ka, kd, kr: exp(-dt / tau) of its stages (jp_tau) */
+static inline float env_tick(env_t *e, float ka, float kd, float sus, float kr)
 {
     switch (e->stage) {
     case 1:
-        e->lvl += dt / a;
+        e->lvl = JP_ENV_TARGET - (JP_ENV_TARGET - e->lvl) * ka;
         if (e->lvl >= 1.0f) { e->lvl = 1.0f; e->stage = 2; }
         break;
-    case 2: {
-        float c = expf(-dt * 5.0f / d);
-        e->lvl = sus + (e->lvl - sus) * c;
-        if (e->lvl - sus < 1e-4f) { e->lvl = sus; e->stage = 3; }
+    case 2:
+        e->lvl = sus + (e->lvl - sus) * kd;
+        if (fabsf(e->lvl - sus) < 1e-4f) { e->lvl = sus; e->stage = 3; }
         break;
-    }
-    case 3: e->lvl = sus; break;
-    case 4: {
-        float c = expf(-dt * 5.0f / r);
-        e->lvl *= c;
-        if (e->lvl < 1e-5f) { e->lvl = 0; e->stage = 0; }
+    case 3: e->lvl += (sus - e->lvl) * (1.0f - kd); break;     /* (the sustain knob moved: there at the decay's pace) */
+    case 4:
+        e->lvl *= kr;
+        if (e->lvl < 1e-3f) { e->lvl = 0; e->stage = 0; }      /* (-60 dB: over) */
         break;
-    }
     default: e->lvl = 0;
     }
     return e->lvl;
 }
 /* the pitch envelope: attack up, decay down to nothing */
-static inline float penv_tick(env_t *e, float a, float d, float dt)
+static inline float penv_tick(env_t *e, float ka, float kd)
 {
     if (e->stage == 1) {
-        e->lvl += dt / a;
+        e->lvl = JP_ENV_TARGET - (JP_ENV_TARGET - e->lvl) * ka;
         if (e->lvl >= 1.0f) { e->lvl = 1.0f; e->stage = 2; }
     } else if (e->stage >= 2) {
-        e->lvl *= expf(-dt * 5.0f / d);
+        e->lvl *= kd;
         if (e->lvl < 1e-5f) { e->lvl = 0; e->stage = 0; }
     }
     return e->lvl;
 }
+static inline float env_k(float u_, float dt) { return expf(-dt / jp_tau(u_)); }
 
 /* -------------------------------------------------------------------------------------- LFOs --- */
 static void lfo_run(jp_t *s, int n)
@@ -299,7 +313,7 @@ static void lfo_run(jp_t *s, int n)
     int sy = ch(s, P_L1_SYNC);
     float r1;
     if (sy > 0) r1 = jp_tempo(s) / 60.0f / JP_SYNC_BEATS[sy];
-    else r1 = 0.05f * powf(1000.0f, u(s, P_L1_RATE));
+    else r1 = jp_lfo1_hz(u(s, P_L1_RATE));
     float prev = s->l1ph;
     if (sy > 0 && s->playing && s->bpm > 0) s->l1ph = (float)fmod(s->ppq / JP_SYNC_BEATS[sy], 1.0);
     else s->l1ph = wrap1(s->l1ph + r1 * dt);
@@ -311,49 +325,82 @@ static void lfo_run(jp_t *s, int n)
     case LW_SQR: s->l1 = t < 0.5f ? 1.0f : -1.0f; break;
     default: s->l1 = s->l1_sh; break;
     }
-    float r2 = 0.05f * powf(600.0f, u(s, P_L2_RATE));
+    float r2 = jp_lfo2_hz(u(s, P_L2_RATE));
     s->l2ph = wrap1(s->l2ph + r2 * dt);
-    s->l2 = sinf(TWO_PI * s->l2ph);
+    s->l2 = tri(wrap1(s->l2ph + 0.25f)) * (tri(0.25f) < 0 ? -1.0f : 1.0f);
 }
 
 /* -------------------------------------------------------------------------------- the voice --- */
-static inline float osc_basic(voice_t *v, int wave, float t, float dt, float shape, float *nlp, float ncoef)
+/* the plain waves OSC 1 and OSC 2 share. dt: the step (its size, for the corners) */
+static inline float osc_square(float t, float dt, float shape)
 {
-    /* the waves OSC 1 and OSC 2 share: square (shape: its width), saw (shape: a sync inside it), triangle (shape: a
-       fold), noise (shape: its colour) */
-    switch (wave) {
-    case 0: return sqr_bl(t, dt, 0.5f + 0.45f * shape);
-    case 1: {
-        if (shape < 0.002f) return saw_bl(t, dt);
-        /* (the slave stays under ~a quarter of the rate: above that a synced saw is only aliasing) */
-        float r = fminf(1.0f + 7.0f * shape, fmaxf(1.0f, 0.2f / dt));
-        float tr = t * r, k = floorf(tr), ts = tr - k, dts = dt * r;
-        float y = 2.0f * ts - 1.0f;
-        /* the slave's own edges, band-limited - only those that really happen inside the master's cycle */
-        if ((ts < dts && k >= 1.0f) || (ts > 1.0f - dts && k + 1.0f < r)) y -= blep(ts, dts);
-        /* (the master's own edge, softened by a window) */
-        float w = 1.0f - 0.85f * shape * powf(t, 6.0f);
-        y *= w;
-        /* and where the master cuts the slave off: that jump band-limited too (no aliasing on high notes) */
-        float jump = -1.0f - (2.0f * wrap1(r) - 1.0f) * (1.0f - 0.85f * shape);
-        return y + 0.5f * jump * blep(t, dt);
-    }
-    case 2: { float x = tri(t); return shape < 0.002f ? -x : fold(-x * (1.0f + 4.0f * shape)); }
-    default: {
-        float w = frand(&v->rnd) * 2.0f - 1.0f;
-        *nlp += ncoef * (w - *nlp);
-        return *nlp * (1.0f + 2.0f * (1.0f - ncoef));
-    }
-    }
+    /* its width 50 .. 97 %, without the DC that brings */
+    float pw = fminf(0.5f + 0.472f * shape, 0.95f);
+    return sqr_bl(t, dt, pw) - (2.0f * pw - 1.0f);
+}
+static inline float osc_saw(float t, float dt, float shape)
+{
+    /* the original's saw is a saw plus a cubic: harmonic n at 1/n + b/n^3 - at SHAPE 0 the fundamental is twice a plain
+       saw's (its weight), turning SHAPE up takes it away and then brings it back upside down (b: 1.06 .. -3.5) */
+    float b = 1.2118f - 4.70f * fmaxf(shape, 0.0334f);
+    return 0.6035f * (saw_bl(t, dt) - 13.1595f * b * t * (t - 0.5f) * (t - 1.0f));
+}
+static inline float osc_tri(float t, float shape)
+{
+    float x = tri(t);
+    return shape < 0.002f ? -x : fold(-x * (1.0f + 4.0f * shape));
+}
+static inline float osc_trimod(float t, float dt, float off)
+{
+    /* TRIANGLE MOD: one triangle, louder than the range holds, wrapped round at its edges; OFFSET moves how much (four
+       jumps a cycle, their corners taken off) */
+    float g = clampf(1.635f - 0.967f * (off - 0.5f), 1.375f, 2.02f), q = 0.25f / g, y = g * tri(t);
+    if (y > 1.0f) y -= 2.0f; else if (y < -1.0f) y += 2.0f;
+    y += blep(wrap1(t - 0.25f + q), dt) + blep(wrap1(t - 0.25f - q), dt);
+    y -= blep(wrap1(t - 0.75f + q), dt) + blep(wrap1(t - 0.75f - q), dt);
+    return y;
+}
+typedef struct { float a1, a2, a3; } lpk_t;       /* a low-pass section's numbers for a chunk */
+static inline lpk_t lp_k(float hz, float k, float sr)
+{
+    float g = tanf(PI_F * clampf(hz, 5.0f, sr * 0.45f) / sr);
+    lpk_t c; c.a1 = 1.0f / (1.0f + g * (g + k)); c.a2 = g * c.a1; c.a3 = g * c.a2;
+    return c;
+}
+static inline float osc_noise(voice_t *v, const lpk_t *c, float *s1, float *s2)
+{
+    float x = frand(&v->rnd) * 2.0f - 1.0f;
+    float v3 = x - *s2, v1 = c->a1 * *s1 + c->a2 * v3, v2 = *s2 + c->a2 * *s1 + c->a3 * v3;
+    *s1 = 2.0f * v1 - *s1; *s2 = 2.0f * v2 - *s2;
+    return fabsf(v2) < 2.0f ? v2 : (v2 < 0 ? -2.0f : 2.0f) + 2.0f * fast_tanh((v2 - (v2 < 0 ? -2.0f : 2.0f)) * 0.5f);
+}
+/* straight up to 3 x full scale, then round, never past 5 x: only a screaming resonance gets there */
+static inline float shoulder(float x)
+{
+    float a = fabsf(x);
+    if (a <= 3.0f) return x;
+    a = 3.0f + 2.0f * fast_tanh((a - 3.0f) * 0.5f);
+    return x < 0 ? -a : a;
+}
+/* the feedback oscillator's line, d samples back; doubled and held to the range, as in the original */
+static inline float fb_tap(const voice_t *v, float d)
+{
+    float rp = (float)v->fbw - d;
+    if (rp < 0) rp += (float)FBN;
+    int a = (int)rp; float fr = rp - (float)a;
+    a &= FBN - 1;
+    return clampf(2.0f * (v->fb[a] + (v->fb[(a + 1) & (FBN - 1)] - v->fb[a]) * fr), -1.0f, 1.0f);
 }
 
+/* a voice's chunk, n samples at the plug-in's rate: added to l, r at s->os times that rate */
 static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
 {
-    const float sr = s->sr, cdt = (float)n / sr;
+    const float cdt = (float)n / s->sr;
+    n *= s->os;
+    const float sr = s->sr * (float)s->os;
     /* VCM: this voice's card (made again only when the amount changes) */
     if (u(s, P_VCM) != s->vcm_at) { s->vcm_at = u(s, P_VCM); swtd_vcm_make(s->vcm, JP_MAXVOICE, 2, swtd_vcm_seed("yr-1998"), s->vcm_at); }
     const swtd_vcm_card_t *vc = &s->vcm[(v - s->vo) * 2];
-    const float dt1 = 1.0f / sr / vc[0].env;   /* (its amp envelope a shade quicker or slower) */
     /* ------------------------------------------------ the chunk's modulation */
     float vel = v->vel;
     /* glide */
@@ -365,173 +412,145 @@ static void voice_render(jp_t *s, voice_t *v, float *l, float *r, int n)
             if (fabsf(v->pitch - v->target) < 0.002f) v->pitch = v->target;
         }
     }
-    float fade_t = u(s, P_L1_FADE);
     if (v->fade < 1.0f) {
-        if (fade_t <= 0.0f) v->fade = 1.0f;
-        else v->fade = clampf(v->fade + cdt / (5.0f * fade_t * fade_t + 0.001f), 0.0f, 1.0f);
+        if (u(s, P_L1_FADE) <= 0.0f) v->fade = 1.0f;
+        else v->fade = fminf(1.0f, JP_ENV_TARGET - (JP_ENV_TARGET - v->fade) * env_k(u(s, P_L1_FADE), cdt));
     }
-    float l1 = s->l1 * v->fade, l2 = s->l2;
-    float pe = penv_tick(&v->pe, env_time(u(s, P_P_A)), env_time(u(s, P_P_D)), cdt);
-    float fe = env_tick(&v->fe, env_time(u(s, P_F_A)), env_time(u(s, P_F_D)), u(s, P_F_S), env_time(u(s, P_F_R)), cdt / vc[0].env);
+    const float l1 = s->l1 * v->fade, l2 = s->l2, edt = cdt / vc[0].env;   /* (the card: its envelopes a shade quicker or slower) */
+    float pe = penv_tick(&v->pe, env_k(u(s, P_P_A), cdt), env_k(u(s, P_P_D), cdt));
+    float fe = env_tick(&v->fe, env_k(u(s, P_F_A), edt), env_k(u(s, P_F_D), edt), u(s, P_F_S), env_k(u(s, P_F_R), edt));
 
     float pitch = v->pitch + v->uni + (float)(ch(s, P_SHIFT) - 2) * 12.0f + bp(s, P_TUNE) * 0.5f
                 + s->bend * (float)ch(s, P_BEND) + (s->mpe && v->ch >= 2 ? v->mbend * 48.0f : 0.0f)
-                + sgnsq(bp(s, P_P_ENV)) * 48.0f * pe
-                + sgnsq(bp(s, P_P_LFO1)) * 12.0f * l1 + s->wheel * u(s, P_WHEEL_LFO) * 1.2f * l1
-                + sgnsq(bp(s, P_L2_PITCH)) * 12.0f * l2;
-    float f1 = clampf(n2f(pitch + swtd_vcm_cents(&vc[0], pitch) * 0.01f), 1.0f, sr * 0.45f);
-    float f2 = clampf(n2f(pitch + swtd_vcm_cents(&vc[1], pitch) * 0.01f + (float)(ch(s, P_O2_RANGE) - 24) + bp(s, P_O2_FINE) * 0.5f), 1.0f, sr * 0.45f);
-    float inc1 = f1 / sr, inc2 = f2 / sr;
+                + jp_depth(bp(s, P_P_ENV)) * JP_PENV_ST * pe
+                + jp_depth(bp(s, P_P_LFO1)) * JP_LFO_ST * l1 + s->wheel * u(s, P_WHEEL_LFO) * 1.2f * l1
+                + jp_depth(bp(s, P_L2_PITCH)) * JP_LFO_ST * l2;
+    float f1 = clampf(n2f(pitch + vc[0].cents * 0.01f), 1.0f, sr * 0.45f);
+    float f2 = clampf(n2f(pitch + vc[1].cents * 0.01f + (float)(ch(s, P_O2_RANGE) - 24) + bp(s, P_O2_FINE) * 0.5f), 1.0f, sr * 0.45f);
+    const float inc1 = f1 / sr, inc2 = f2 / sr;
 
-    /* the filter */
-    float fdepth = bp(s, P_F_ENV) * (1.0f - u(s, P_F_VEL) + u(s, P_F_VEL) * vel);
-    float cut = 16.0f + 120.0f * u(s, P_F_CUT)
-              + sgnsq(fdepth) * 96.0f * fe
-              + sgnsq(bp(s, P_F_LFO1)) * 48.0f * l1
-              + sgnsq(bp(s, P_L2_FILTER)) * 48.0f * l2
-              + bp(s, P_F_KEY) * (v->pitch - 60.0f)
-              + (s->mpe && v->ch >= 2 ? v->mslide : s->bright - 0.5f) * 72.0f                     /* (MPE: the note's own) */
-              + bp(s, P_AT_CUT) * 36.0f * (s->mpe && v->ch >= 2 ? v->mpress : s->press) + vc[0].cutoff * 12.0f;
-    float fc = clampf(n2f(cut), 12.0f, sr * 0.43f);
-    float g = tanf(PI_F * fc / sr);
-    float res = clampf(u(s, P_F_RES) + vc[0].reso, 0.0f, 1.0f);
-    float k = 2.0f - 1.98f * res * (0.4f + 0.6f * res);
+    /* the filter: one or two equal resonant sections; a loud resonance is turned down (24 dB: between the sections) */
     const int ftype = ch(s, P_F_TYPE), slope = ch(s, P_F_SLOPE);
-    const float a1 = 1.0f / (1.0f + g * (g + k)), a2 = g * a1, a3 = g * a2;
-    const float k2 = 1.41421f, b1 = 1.0f / (1.0f + g * (g + k2)), b2 = g * b1, b3 = g * b2;
+    float fdepth = bp(s, P_F_ENV) * (1.0f - u(s, P_F_VEL) + u(s, P_F_VEL) * vel);
+    float oct = jp_cut_oct(u(s, P_F_CUT)) + jp_depth(fdepth) * JP_FENV_OCT * fe
+              + (jp_depth(bp(s, P_F_LFO1)) * l1 + jp_depth(bp(s, P_L2_FILTER)) * l2) * 2.0f
+              + (bp(s, P_F_KEY) * (bp(s, P_F_KEY) > 0 ? 2.0f : 1.0f) * (v->pitch - 60.0f)   /* (up: full is two octaves an octave) */
+                
+                 + (s->mpe && v->ch >= 2 ? v->mslide : s->bright - 0.5f) * 72.0f                     /* (MPE: the note's own) */
+                 + bp(s, P_AT_CUT) * 36.0f * (s->mpe && v->ch >= 2 ? v->mpress : s->press) + vc[0].cutoff * 12.0f) / 12.0f;
+    const float fc = clampf(JP_CUT_MID * exp2f(clampf(oct, -12.0f, 12.0f)), 5.0f, ftype == FT_LPF ? fminf(22000.0f, sr * 0.45f) : JP_CUT_HB_MAX);
+    const float res = clampf(u(s, P_F_RES) + vc[0].reso, 0.0f, 1.0f), Q = jp_q(res), k = 1.0f / Q;
+    const lpk_t fl = lp_k(fc, k, sr);
+    const float ftrim = slope == FS_24 ? JP_Q0 / Q : powf(JP_Q0 / Q, 0.1f);
+    /* (and at the very top, high cutoffs come down with it: no whistle louder than the note) */
+    const float fout = slope == FS_24 && res > 0.913f ? exp2f(-0.0344f * clampf((res - 0.913f) / 0.04f, 0.0f, 1.0f) * fmaxf(0.0f, u(s, P_F_CUT) * 127.0f - 64.0f)) : 1.0f;
 
     /* the amp */
-    const float aa = env_time(u(s, P_A_A)), ad = env_time(u(s, P_A_D)), as = u(s, P_A_S), ar = env_time(u(s, P_A_R));
-    float lev = u(s, P_A_LEVEL);
-    float gain = lev * lev * (1.0f - u(s, P_A_VEL) + u(s, P_A_VEL) * vel) * vc[0].level;
-    gain *= clampf(1.0f + sgnsq(bp(s, P_A_LFO1)) * l1, 0.0f, 2.0f);
-    gain *= clampf(1.0f + sgnsq(bp(s, P_L2_AMP)) * l2, 0.0f, 2.0f);
+    const float adt = 1.0f / sr / vc[0].env;
+    const float aa = env_k(u(s, P_A_A), adt), ad = env_k(u(s, P_A_D), adt), as = u(s, P_A_S), ar = env_k(u(s, P_A_R), adt);
+    float gain = u(s, P_A_LEVEL) * (1.0f - u(s, P_A_VEL) + u(s, P_A_VEL) * vel) * vc[0].level * JP_VOICE_GAIN;
+    gain *= clampf(1.0f + jp_depth(bp(s, P_A_LFO1)) * l1, 0.0f, 2.0f);
+    gain *= clampf(1.0f + jp_depth(bp(s, P_L2_AMP)) * l2, 0.0f, 2.0f);
 
     /* the oscillators' settings */
     const int w1 = ch(s, P_O1_WAVE), w2 = ch(s, P_O2_WAVE);
     const float c1 = u(s, P_O1_C1), c2 = u(s, P_O1_C2), d1 = u(s, P_O2_C1), d2 = u(s, P_O2_C2);
-    const float xm = u(s, P_XMOD) * u(s, P_XMOD) * 6.0f;
-    const int sync = ch(s, P_O2_SYNC), ring = ch(s, P_RING);
-    float bal = (float)(jp_u127(u(s, P_BALANCE)) - 64) / 63.0f;
-    bal = clampf((bal + 1.0f) * 0.5f, 0.0f, 1.0f);
-    const float g1 = cosf(bal * PI_F * 0.5f), g2 = sinf(bal * PI_F * 0.5f);
-    /* osc 1's shapes: ctrl 2 adds LFO 1 for the plain waves */
-    float sh1 = clampf(c1 + c2 * l1 * 0.5f, 0.0f, 1.0f);
-    float sh2 = clampf(d1 + d2 * l1 * 0.5f, 0.0f, 1.0f);
+    /* SUPER SAW and FEEDBACK take neither X-MOD nor give a SYNC (they have no one cycle), as in the original */
+    const int own = w1 == W1_SUPERSAW || w1 == W1_FEEDBACK;
+    const int sync = ch(s, P_O2_SYNC) && !own, ring = ch(s, P_RING);
+    /* balance: both full in the middle, one going down to each side */
+    const float bal = (float)(jp_u127(u(s, P_BALANCE)) - 64);
+    const float g1 = bal > 0 ? (63.0f - bal) / 63.0f : 1.0f, g2 = bal < 0 ? (64.0f + bal) / 64.0f : 1.0f;
+    /* ctrl 2 of the plain waves: LFO 1 on ctrl 1 */
+    const float sh1 = clampf(c1 + c2 * l1 * 0.5f, 0.0f, 1.0f);
+    const float sh2 = clampf(d1 + d2 * l1 * 0.5f, 0.0f, 1.0f);
+    /* x-mod: OSC 2 moves OSC 1's frequency by so many hertz, through zero (a square and a saw less than a triangle) */
+    const float xm = own ? 0.0f : 69.0f * 127.0f * u(s, P_XMOD) / sr * (w2 == W2_SQUARE ? 0.296f - 0.019f * sh2 : w2 == W2_SAW ? 0.5f : 1.0f)
+                                  * (sync && w2 != W2_SQUARE ? 0.623f : 1.0f);
     /* super saw */
-    float ssd = ss_detune(c1), ssinc[7];
+    float ssd = c1 > 0.0f ? ss_detune(c1) : 0.0f, ssinc[7];
     for (int i = 0; i < 7; i++) ssinc[i] = inc1 * (1.0f + SS_OFF[i] * ssd);
     const float ss_c = -0.55366f * c2 + 0.99785f, ss_s = -0.73764f * c2 * c2 + 1.2841f * c2 + 0.044372f;
     const float hp_a = 1.0f / (1.0f + TWO_PI * f1 / sr);
-    /* tri mod */
-    const float tm_s = c1 * c1 * 0.035f, tm_d = c2 * 0.3f;
-    /* noise: its colour, its resonance at the note */
-    const float n_coef = 0.02f + 0.98f * c1 * c1;
-    const float nn_g = tanf(PI_F * clampf(f1, 20.0f, sr * 0.4f) / sr), nn_k = 0.06f;
-    const float nn_a1 = 1.0f / (1.0f + nn_g * (nn_g + nn_k)), nn_a2 = nn_g * nn_a1, nn_a3 = nn_g * nn_a2;
-    const float n2_coef = 0.02f + 0.98f * sh2 * sh2;
-    /* feedback */
-    float fb_len = clampf(sr / f1 * (0.5f + 1.5f * c2), 2.0f, (float)(FBN - 2));
-    const float fb_amt = c1 * 0.97f;
+    /* noise: its colour and resonance */
+    const lpk_t nk1 = lp_k(jp_noise_hz(c1), 1.0f / jp_noise_q(c2), sr), nk2 = lp_k(jp_noise_hz(d1), 1.0f / jp_noise_q(d2), sr);
+    /* feedback: a saw into a loop with two taps, one period back and HARMONICS of one (1/2 .. 1) */
+    const float fb_p = clampf(1.0f / inc1, 4.0f, (float)(FBN - 4)), fb_h = fmaxf(2.0f, fb_p * (0.5f + 0.5f * c1));
+    const float fb_g = 0.797f * (1.0f - (1.0f - c2) * (1.0f - c2)), fb_srv = 1.0f / 256.0f * 88200.0f / sr;
 
     float g0 = v->gain;
     v->gain_to = gain;
     const float dg = (gain - g0) / (float)n;
     const float pl = cosf((v->pan + 1.0f) * PI_F * 0.25f), pr = sinf((v->pan + 1.0f) * PI_F * 0.25f);
+    const int bl_saws = sr < 64000.0f;         /* (JP_OS 1: rounded corners instead of the higher rate) */
+    const int need2 = g2 > 0.0f || ring || xm != 0.0f, s24 = slope == FS_24;
 
     for (int i = 0; i < n; i++) {
         /* OSC 2 first (OSC 1 hears it through X-MOD) */
-        float o2 = osc_basic(v, w2 == W2_NOISE ? 3 : w2, v->ph2, inc2, sh2, &v->n2_lp, n2_coef);
-        float fm = 1.0f + xm * o2;
-        if (fm < -1.0f) fm = -1.0f;
-        float i1 = inc1 * fm;
+        float o2 = 0.0f;
+        if (need2) switch (w2) {
+        case W2_SQUARE: o2 = osc_square(v->ph2, inc2, sh2); break;
+        case W2_SAW: o2 = osc_saw(v->ph2, inc2, sh2); break;
+        case W2_TRI: o2 = osc_tri(v->ph2, sh2); break;
+        default: o2 = osc_noise(v, &nk2, &v->n2a, &v->n2b); break;
+        }
+        const float i1 = inc1 + xm * o2;
         /* OSC 1 */
         float o1;
-        int wrapped = 0;
         switch (w1) {
         case W1_SUPERSAW: {
-            float acc = 0;
+            /* seven bare saws: what folds back at this rate is the air of it; the high-pass at the note takes the mud */
+            float sd = 0.0f;
             for (int j = 0; j < 7; j++) {
-                float inc = ssinc[j] * fm;
-                float y = saw_bl(v->ph[j], fabsf(inc) + 1e-6f);
-                acc += j == 3 ? y * ss_c : y * ss_s;
-                v->ph[j] = wrap1(v->ph[j] + inc);
+                if (j != 3) sd += bl_saws ? 0.5f * (saw_bl(v->ph[j], ssinc[j]) + 1.0f) : v->ph[j];
+                v->ph[j] += ssinc[j];
+                if (v->ph[j] >= 1.0f) v->ph[j] -= 1.0f;
             }
-            /* (the JP's high-pass at the played pitch: no mud from the beating) */
-            float y = hp_a * (v->hp_y + acc - v->hp_x);
-            v->hp_x = acc; v->hp_y = y;
-            o1 = y * 0.42f;
-            float prev = v->ph[3] - ssinc[3] * fm;
-            wrapped = prev < 0.0f;
+            float c = v->ph[3] - ssinc[3]; if (c < 0.0f) c += 1.0f;
+            float acc = (bl_saws ? saw_bl(c, ssinc[3]) : 2.0f * c - 1.0f) * ss_c + (2.0f * sd - 6.0f) * ss_s;
+            o1 = hp_a * (v->hp_y + acc - v->hp_x);
+            v->hp_x = acc; v->hp_y = o1;
+            o1 *= 0.71f;
             break;
         }
-        case W1_TRIMOD: {
-            float pm = tm_d * sinf(TWO_PI * v->ph[0] * 2.0f);
-            o1 = (tri(wrap1(v->tph[0] + pm)) + tri(wrap1(v->tph[1] - pm)) + tri(wrap1(v->tph[2] + pm * 0.5f))) * -0.42f;
-            v->tph[0] = wrap1(v->tph[0] + i1);
-            v->tph[1] = wrap1(v->tph[1] + i1 * (1.0f + tm_s));
-            v->tph[2] = wrap1(v->tph[2] + i1 * (1.0f - tm_s));
-            float p = v->ph[0] + i1; wrapped = p >= 1.0f; v->ph[0] = wrap1(p);
-            break;
-        }
-        case W1_NOISE: {
-            float w = frand(&v->rnd) * 2.0f - 1.0f;
-            v->n_lp += n_coef * (w - v->n_lp);
-            float x = v->n_lp * (1.0f + 2.0f * (1.0f - n_coef));
-            /* (its resonance: a band-pass at the note, as much as CTRL 2 asks) */
-            float v3 = x - v->n_s2, v1 = nn_a1 * v->n_s1 + nn_a2 * v3, v2 = v->n_s2 + nn_a2 * v->n_s1 + nn_a3 * v3;
-            v->n_s1 = 2.0f * v1 - v->n_s1; v->n_s2 = 2.0f * v2 - v->n_s2;
-            o1 = x * (1.0f - c2) * 0.7f + v1 * c2 * 0.9f;
-            float p = v->ph[0] + i1; wrapped = p >= 1.0f; v->ph[0] = wrap1(p);
-            break;
-        }
+        case W1_TRIMOD: o1 = osc_trimod(v->ph[0], inc1, sh1); break;
+        case W1_NOISE: o1 = osc_noise(v, &nk1, &v->n1a, &v->n1b); break;
         case W1_FEEDBACK: {
-            float sw = saw_bl(v->ph[0], fabsf(i1) + 1e-6f);
-            float rp = (float)v->fbw - fb_len;
-            while (rp < 0) rp += (float)FBN;
-            int a = (int)rp; float fr = rp - (float)a;
-            float d = v->fb[a] + (v->fb[(a + 1) % FBN] - v->fb[a]) * fr;
-            v->fb_lp += 0.45f * (d - v->fb_lp);
-            float y = sw + fb_amt * fast_tanh(v->fb_lp * 1.4f);
-            v->fb[v->fbw] = y; v->fbw = (v->fbw + 1) % FBN;
-            o1 = y * 0.5f;
-            float p = v->ph[0] + i1; wrapped = p >= 1.0f; v->ph[0] = wrap1(p);
+            float x = clampf((2.0f * v->ph[0] - 1.0f) * (70.0f / 128.0f) + fb_tap(v, fb_p) * (40.0f / 128.0f) + fb_tap(v, fb_h) * fb_g, -1.0f, 1.0f);
+            x = clampf(0.998f * x + v->fb_dc, -1.0f, 1.0f);
+            v->fb_dc -= x * fb_srv;                /* (takes the DC out of the loop) */
+            x *= 42.0f / 64.0f;
+            v->fb[v->fbw] = x; v->fbw = (v->fbw + 1) & (FBN - 1);
+            o1 = x * 1.31f;
             break;
         }
-        default: {
-            int b = w1 == W1_SQUARE ? 0 : w1 == W1_SAW ? 1 : 2;
-            o1 = osc_basic(v, b, v->ph[0], fabsf(i1) + 1e-6f, sh1, &v->n_lp, 1.0f);
-            float p = v->ph[0] + i1; wrapped = p >= 1.0f; v->ph[0] = wrap1(p);
-            break;
+        case W1_SQUARE: o1 = osc_square(v->ph[0], inc1, sh1); break;
+        case W1_SAW: o1 = osc_saw(v->ph[0], inc1, sh1); break;
+        default: o1 = osc_tri(v->ph[0], sh1); break;
         }
-        }
-        /* OSC 2 on: SYNC to OSC 1 */
-        float p2 = v->ph2 + inc2;
-        if (sync && wrapped) p2 = 0.0f;
-        v->ph2 = wrap1(p2);
-        float m2 = ring ? o1 * o2 * 1.4f : o2;
-        v->last1 = o1;
-        float x = (o1 * g1 + m2 * g2) * 0.9f;
-        /* the filter: drive into it a little */
-        x = fast_tanh(x * 1.1f);
-        float y;
+        if (w1 != W1_SUPERSAW) v->ph[0] = wrap1(v->ph[0] + i1);
+        /* OSC 2 on; SYNC: it starts again with OSC 1's cycle (its own pitch, X-MOD left out), where in the sample that was */
+        v->ph2 += inc2;
+        if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
+        v->phm += inc1;
+        if (v->phm >= 1.0f) { v->phm -= 1.0f; if (sync) v->ph2 = wrap1(v->phm * (inc2 / inc1)); }
+        float x = o1 * g1 + (ring ? o1 * o2 : o2) * g2, y;
+        /* the filter */
         {
-            float v3 = x - v->s1b, v1 = a1 * v->s1a + a2 * v3, v2 = v->s1b + a2 * v->s1a + a3 * v3;
+            float v3 = x - v->s1b, v1 = fl.a1 * v->s1a + fl.a2 * v3, v2 = v->s1b + fl.a2 * v->s1a + fl.a3 * v3;
             v->s1a = 2.0f * v1 - v->s1a; v->s1b = 2.0f * v2 - v->s1b;
-            float lp = v2, bpf = v1, hp = x - k * v1 - v2;
-            y = ftype == FT_LPF ? lp : ftype == FT_BPF ? bpf * (0.6f + k * 0.4f) : hp;
-            if (slope == FS_24) {
-                float w3 = y - v->s2b, w1v = b1 * v->s2a + b2 * w3, w2v = v->s2b + b2 * v->s2a + b3 * w3;
-                v->s2a = 2.0f * w1v - v->s2a; v->s2b = 2.0f * w2v - v->s2b;
-                y = ftype == FT_LPF ? w2v : ftype == FT_BPF ? w1v * 1.41421f : y - k2 * w1v - w2v;
+            y = (ftype == FT_LPF ? v2 : ftype == FT_BPF ? v1 : x - k * v1 - v2) * ftrim;
+            if (s24) {
+                x = y;
+                v3 = x - v->s2b; v1 = fl.a1 * v->s2a + fl.a2 * v3; v2 = v->s2b + fl.a2 * v->s2a + fl.a3 * v3;
+                v->s2a = 2.0f * v1 - v->s2a; v->s2b = 2.0f * v2 - v->s2b;
+                y = (ftype == FT_LPF ? v2 : ftype == FT_BPF ? v1 : x - k * v1 - v2) * fout;
             }
-            if (ftype == FT_LPF) y *= 1.0f + 0.5f * res;
         }
-        float ae = env_tick(&v->ae, aa, ad, as, ar, dt1);
         g0 += dg;
-        float out = y * ae * g0;
-        l[i] += out * pl;
-        r[i] += out * pr;
+        y = shoulder(y) * env_tick(&v->ae, aa, ad, as, ar) * g0;
+        l[i] += y * pl;
+        r[i] += y * pr;
     }
     v->gain = gain;
     if (v->ae.stage == 0) v->on = 0;
@@ -573,10 +592,10 @@ static void voice_start(jp_t *s, voice_t *v, int note, float vel, float uni, flo
             v->ae.lvl = 0; v->fe.lvl = 0;
             /* (free-running: every voice its own phases, as on the JP) */
             for (int j = 0; j < 7; j++) v->ph[j] = frand(&v->rnd);
-            for (int j = 0; j < 3; j++) v->tph[j] = frand(&v->rnd);
-            v->ph2 = frand(&v->rnd);
+            v->ph2 = frand(&v->rnd); v->phm = v->ph[0];
+            v->n1a = v->n1b = v->n2a = v->n2b = 0;
             v->hp_x = v->hp_y = 0;
-            memset(v->fb, 0, sizeof v->fb); v->fb_lp = 0;
+            memset(v->fb, 0, sizeof v->fb); v->fb_dc = 0;
         }
         v->fade = 0.0f;
     }
@@ -829,6 +848,39 @@ void jp_all_off(jp_t *s)
 }
 
 /* ---------------------------------------------------------------------------------- render --- */
+/* the half-band low-pass (Kaiser window, ~75 dB): every second tap is 0, its middle 0.5 */
+static double bessel0(double x) { double t = 1, a = 1; for (int k = 1; k < 30; k++) { t *= x / 2 / k * (x / 2 / k); a += t; } return a; }
+static void half_band_make(jp_t *s)
+{
+    s->os = JP_OS >= 2 && s->sr < 64000.0f ? 2 : 1;
+    double sum = 0, w[HB_N];
+    for (int i = 0; i < HB_N; i++) {
+        double d = 2 * i + 1, x = d / (2 * HB_N);
+        w[i] = sin(3.14159265358979 * d / 2) / (3.14159265358979 * d) * bessel0(7.0 * sqrt(1 - x * x)) / bessel0(7.0);
+        sum += 2 * w[i];
+    }
+    for (int i = 0; i < HB_N; i++) s->hb[i] = (float)(w[i] * 0.5 / sum);
+    memset(s->hbm, 0, sizeof s->hbm);
+}
+static void half_band(jp_t *s, const float *bl, const float *br, float *l, float *r, int m)
+{
+    if (s->os == 1) { memcpy(l, bl, sizeof(float) * (size_t)m); memcpy(r, br, sizeof(float) * (size_t)m); return; }
+    const float *in[2] = { bl, br }; float *out[2] = { l, r };
+    const int H = 4 * HB_N;
+    for (int c = 0; c < 2; c++) {
+        float b[4 * HB_N + 2 * CHUNK];
+        memcpy(b, s->hbm[c], sizeof(float) * (size_t)H);
+        memcpy(b + H, in[c], sizeof(float) * (size_t)(2 * m));
+        for (int i = 0; i < m; i++) {
+            const float *x = b + 2 * i + 2 * HB_N + 1;      /* the middle: 2 HB_N - 1 behind the newest */
+            float y = 0.5f * x[0];
+            for (int k = 0; k < HB_N; k++) y += s->hb[k] * (x[2 * k + 1] + x[-(2 * k + 1)]);
+            out[c][i] = y;
+        }
+        memcpy(s->hbm[c], b + 2 * m, sizeof(float) * (size_t)H);
+    }
+}
+
 void jp_render(jp_t *s, float *l, float *r, int n)
 {
     if (s->ostage_sr != s->sr) { swtd_out_init(&s->ostage, s->sr); s->ostage_sr = s->sr; }
@@ -837,11 +889,12 @@ void jp_render(jp_t *s, float *l, float *r, int n)
     while (pos < n) {
         int m = n - pos < CHUNK ? n - pos : CHUNK;
         sm_run(s, m);
-        float *L = l + pos, *R = r + pos;
-        for (int i = 0; i < m; i++) L[i] = R[i] = 0.0f;
+        float *L = l + pos, *R = r + pos, bl[CHUNK * 2], br[CHUNK * 2];
+        for (int i = 0; i < m * s->os; i++) bl[i] = br[i] = 0.0f;
         arp_run(s, m);
         lfo_run(s, m);
-        for (int vi = 0; vi < s->nvoice; vi++) if (s->vo[vi].on) voice_render(s, &s->vo[vi], L, R, m);
+        for (int vi = 0; vi < s->nvoice; vi++) if (s->vo[vi].on) voice_render(s, &s->vo[vi], bl, br, m);
+        half_band(s, bl, br, L, R, m);
         float vol = u(s, P_VOLUME);
         vol = vol * vol * 1.1f;
         for (int i = 0; i < m; i++) { L[i] *= vol; R[i] *= vol; }

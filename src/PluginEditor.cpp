@@ -389,10 +389,10 @@ void Shell::watch()
 /* the second line: what a knob does with the wave chosen, or where it belongs */
 juce::String Shell::context(int i) const
 {
-    static const char *const C1[NW1][2] = { { "detune", "mix" }, { "spread", "mod depth" }, { "colour", "resonance" },
-                                            { "feedback", "length" }, { "width", "PWM lfo1" }, { "sync", "sync lfo1" },
+    static const char *const C1[NW1][2] = { { "detune", "mix" }, { "offset", "offset lfo1" }, { "colour", "resonance" },
+                                            { "harmonics", "feedback" }, { "width", "PWM lfo1" }, { "shape", "shape lfo1" },
                                             { "fold", "fold lfo1" } };
-    static const char *const C2[NW2][2] = { { "width", "PWM lfo1" }, { "sync", "sync lfo1" }, { "fold", "fold lfo1" }, { "colour", "col lfo1" } };
+    static const char *const C2[NW2][2] = { { "width", "PWM lfo1" }, { "shape", "shape lfo1" }, { "fold", "fold lfo1" }, { "colour", "resonance" } };
     if (i == P_O1_C1 || i == P_O1_C2) return C1[juce::jlimit(0, NW1 - 1, (int)std::lround(proc.value(P_O1_WAVE)))][i == P_O1_C2];
     if (i == P_O2_C1 || i == P_O2_C2) return C2[juce::jlimit(0, NW2 - 1, (int)std::lround(proc.value(P_O2_WAVE)))][i == P_O2_C2];
     if (i == P_ARP_TEMPO && proc.value(P_ARP_SYNC) > 0.5f && proc.hostBpm > 0) return "host " + juce::String((int)std::lround(proc.hostBpm));

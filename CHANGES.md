@@ -7,6 +7,16 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- [major] The whole sound engine rebuilt after published measurements of the original JP-8000/8080 firmware: oscillators, filter, envelopes, LFOs and effects now follow its curves
+- SUPER SAW: seven raw saws at twice the sample rate, no more distortion in front of the filter - open, wide and clean, also up high
+- Filter: a real resonance (24 dB is now two resonant stages), cutoff from 13 Hz to 21 kHz, the full 10 octaves of envelope depth
+- Envelopes with the original's curves and times: snappier in the middle, up to 24 seconds of attack at the top
+- LFO rates and all modulation depths like the original: fine around the centre, up to two octaves at the end
+- MULTI-FX rebuilt: super chorus, flangers, phasers and freeze phase as the original's stereo pair, tone control with its broad shelves
+- TRIANGLE MOD, SAW shape, NOISE, FEEDBACK OSC and CROSS MOD work like the original's
+- New Init Patch and three new SIGNATURE sounds
+- Old projects and your own patches are converted when they load, as close as it gets; written automation of knobs is not, so check it
+- Fix: the delay could read one sample past its memory
 
 ## 1.4
 - MIDI Learn keeps the channel: the same CC on two channels can drive two controls (CH1 CC45 and CH2 CC45); CCs learned before still answer on every channel <!-- no-announce -->

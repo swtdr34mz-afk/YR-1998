@@ -1,5 +1,15 @@
 # HANDOFF
 
+## Klang-Umbau (22.12.2026)
+- Regler-Gesetze in `dsp/jp_law.h` (Messwerte der Original-Firmware aus JT-80x0/M-vance und Szabo; nur Fakten, kein GPL-Code
+  und keine Tabellen übernehmen). Stimmen laufen 2-fach (`JP_OS`), Halbband-Filter in `jp.c`; MULTI-FX = ein Paar-Prinzip in `fx.c`.
+- Alte Projekte/Patches: `jp_upgrade_values` (`dsp/params.c`), erkannt am Attribut `laws` (Projekt) bzw. `version` (Patch) < `JP_LAWS`.
+  Ändert sich noch einmal ein Regler-Gesetz: `JP_LAWS` erhöhen und die Umrechnung ergänzen.
+- `tools/make_presets.py` nicht mehr über `presets.c` schreiben lassen (Fabrik steht am Dateiende von Hand).
+- Bewusst anders als das Original: LFO 2 wirkt immer (dort nur mit Modwheel), Delay-Zeitregler exponentiell, Verzerrer eigen.
+- Offen: Abgleich mit Aufnahmen eines echten JP-8080 (gibt es noch nicht; C0PYC4T-User fragen). MPC-CPU mit dem 2-fachen Takt auf
+  echter Hardware ungetestet; arm32 läuft deshalb mit `JP_OS 1` (steht in `jp.c`).
+
 ## Stand (9.12.2026)
 - MPC-Version in `mpc/` (wie DR34MLESS/HARTERMIST): `mpc/plugin/src/Yr1998Mpc.cpp` (Engine aus `dsp/` als C++),
   `mpc/build.py`, Host-Test `mpc/test/`, Skin-Renderer `mpc/skin/` (VST-Art aus `src/Art.cpp`), Skins in

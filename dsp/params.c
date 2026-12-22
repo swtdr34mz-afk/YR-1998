@@ -3,6 +3,7 @@
 /* The parameters: one table, built once. Each: its stable id, its name for the host, its words on the display, its
  * kind, its default (INIT PATCH), its choices. And the texts the display shows. */
 #include "jp.h"
+#include "jp_law.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -181,4 +182,80 @@ void jp_value_text(int p, float v, char *out, int len)
     }
     if (d->kind == PK_BI) { int b = jp_u127(v) - 64; snprintf(out, (size_t)len, b == 0 ? "0" : "%+d", b); return; }
     snprintf(out, (size_t)len, "%d", jp_u127(v));
+}
+
+/* ------------------------------------------------------------------ sounds from before (to 1.4) --- */
+/* Those knobs had laws of our own; here each is turned to where the new law does what the old one did. */
+static float lim01(float x) { return x < 0.0f ? 0.0f : x > 1.0f ? 1.0f : x; }
+static float tau_of(float v, float per) { return jp_law_inv(jp_tau, (0.0008f + 9.5f * v * v * v) / per); }
+/* a bipolar depth: the old one was x |x| of its range; f: the old range by the new */
+static float depth_of(float v, float f)
+{
+    float x = jp_bip(v), y = fabsf(x);
+    if (y < 0.004f) return v;
+    y = jp_law_inv(jp_depth, lim01(y * y * f));
+    return (64.0f + (x < 0 ? -64.0f : 63.0f) * y) / 127.0f;
+}
+static float bip_to01(float x) { return (64.0f + (x < 0 ? 64.0f : 63.0f) * (x < -1.0f ? -1.0f : x > 1.0f ? 1.0f : x)) / 127.0f; }
+
+void jp_upgrade_values(float *v)
+{
+    static const int RISE[] = { P_P_A, P_F_A, P_A_A, P_L1_FADE }, FALL[] = { P_P_D, P_F_D, P_F_R, P_A_D, P_A_R };
+    for (int i = 0; i < 4; i++) v[RISE[i]] = v[RISE[i]] <= 0.0f ? 0.0f : tau_of(v[RISE[i]], 1.61f);
+    for (int i = 0; i < 5; i++) v[FALL[i]] = tau_of(v[FALL[i]], 5.0f);
+    v[P_L1_RATE] = jp_law_inv(jp_lfo1_hz, 0.05f * powf(1000.0f, v[P_L1_RATE]));
+    v[P_L2_RATE] = jp_law_inv(jp_lfo2_hz, 0.05f * powf(600.0f, v[P_L2_RATE]));
+    v[P_P_LFO1] = depth_of(v[P_P_LFO1], 12.0f / JP_LFO_ST);
+    v[P_L2_PITCH] = depth_of(v[P_L2_PITCH], 12.0f / JP_LFO_ST);
+    v[P_P_ENV] = depth_of(v[P_P_ENV], 48.0f / JP_PENV_ST);
+    v[P_F_LFO1] = depth_of(v[P_F_LFO1], 2.0f);
+    v[P_L2_FILTER] = depth_of(v[P_L2_FILTER], 2.0f);
+    v[P_F_ENV] = depth_of(v[P_F_ENV], 8.0f / JP_FENV_OCT);
+    v[P_A_LFO1] = depth_of(v[P_A_LFO1], 1.0f);
+    v[P_L2_AMP] = depth_of(v[P_L2_AMP], 1.0f);
+    {   /* cutoff: 16 .. 136 as a note; the middle of the new one is 550 Hz (note 72.86) */
+        float r = v[P_F_RES], k = 2.0f - 1.98f * r * (0.4f + 0.6f * r), q = 1.0f / k;
+        v[P_F_CUT] = lim01((64.0f + JP_STEPS_OCT * (16.0f + 120.0f * v[P_F_CUT] - 72.86f) / 12.0f) / 127.0f);
+        /* resonance: the peak as high (24 dB: two sections now, turned down by the first) */
+        if (lrintf(v[P_F_SLOPE]) == FS_24) q *= 0.8f;
+        v[P_F_RES] = jp_law_inv(jp_q, q);
+    }
+    { float f = jp_bip(v[P_F_KEY]); if (f > 0) v[P_F_KEY] = bip_to01(f * 0.5f); }
+    {   /* balance: a cosine and a sine before, both full in the middle now; the level squared before */
+        float b = 0.5f * (jp_bip(v[P_BALANCE]) + 1.0f), c = cosf(b * 1.5707963f), s = sinf(b * 1.5707963f), m = c > s ? c : s;
+        v[P_BALANCE] = bip_to01(c > s ? s / c - 1.0f : 1.0f - c / s);
+        v[P_A_LEVEL] = v[P_A_LEVEL] * v[P_A_LEVEL] * m;
+        /* (the plain waves were pushed harder than the SUPER SAW; a resonance takes the rest down now) */
+        if (lrintf(v[P_O1_WAVE]) != W1_SUPERSAW || c < s) v[P_A_LEVEL] *= 1.35f;
+        if (lrintf(v[P_F_SLOPE]) == FS_24) v[P_A_LEVEL] *= powf(jp_q(v[P_F_RES]) / JP_Q0, 0.7f);
+        v[P_A_LEVEL] = lim01(v[P_A_LEVEL]);
+    }
+    /* the waves' two controls */
+    switch ((int)lrintf(v[P_O1_WAVE])) {
+    case W1_TRIMOD: v[P_O1_C2] *= 0.6f; break;
+    case W1_NOISE: v[P_O1_C1] = lim01(1.0f + 10.6f * log2f(0.02f + 0.98f * v[P_O1_C1] * v[P_O1_C1]) / 127.0f); v[P_O1_C2] *= 0.45f; break;
+    case W1_FEEDBACK: { float a = v[P_O1_C1]; v[P_O1_C1] = v[P_O1_C2]; v[P_O1_C2] = a; break; }
+    case W1_SAW:
+        /* (its CTRL 1 was a sync of its own: OSC 2 does that, if it is free) */
+        if (v[P_O1_C1] > 0.03f && jp_u127(v[P_BALANCE]) == 0 && v[P_RING] < 0.5f && v[P_XMOD] <= 0.0f) {
+            v[P_O2_WAVE] = W2_SAW; v[P_O2_SYNC] = 1.0f; v[P_BALANCE] = 1.0f;
+            v[P_O2_RANGE] = 24.0f + (float)lrintf(12.0f * log2f(fminf(4.0f, 1.0f + 7.0f * v[P_O1_C1])));
+            v[P_O2_FINE] = 64.0f / 127.0f; v[P_O2_C1] = 0.0f; v[P_O2_C2] = v[P_O1_C2];
+            v[P_O1_C1] = 0.258f; v[P_O1_C2] = 0.0f;
+        } else v[P_O1_C1] = 0.258f + 0.742f * v[P_O1_C1];
+        break;
+    default: break;
+    }
+    switch ((int)lrintf(v[P_O2_WAVE])) {
+    case W2_NOISE: v[P_O2_C1] = lim01(1.0f + 10.6f * log2f(0.02f + 0.98f * v[P_O2_C1] * v[P_O2_C1]) / 127.0f); v[P_O2_C2] = 0.0f; break;
+    case W2_SAW: v[P_O2_C1] = 0.258f + 0.742f * v[P_O2_C1]; break;
+    default: break;
+    }
+    v[P_XMOD] = lim01(v[P_XMOD] * v[P_XMOD] * 6.0f * 262.0f / (69.0f * 127.0f));     /* (as deep at middle C) */
+    {   /* tone: +-12 dB before */
+        float b = jp_bip(v[P_BASS]), t = jp_bip(v[P_TREBLE]), g;
+        g = powf(10.0f, 0.6f * b); v[P_BASS] = bip_to01(b > 0 ? (1.0f - 1.0f / g) / 0.95f : (g - 1.0f) / 0.97f);
+        g = (powf(10.0f, 0.6f * fabsf(t)) - 1.0f) / 4.5f; v[P_TREBLE] = bip_to01(t < 0 ? -g : g);
+    }
+    if (lrintf(v[P_MFX_TYPE]) <= MFX_FREEZE2) v[P_MFX_LEVEL] = sqrtf(0.7f * v[P_MFX_LEVEL]);
 }
