@@ -40,7 +40,11 @@ int main(int argc, char **argv)
         shell.panel.tick();
         shell.studio.tick();
         auto img = shell.createComponentSnapshot(shell.getLocalBounds(), true, scale);
-        if (juce::SystemStats::getEnvironmentVariable("EDITOR", {}).isNotEmpty()) img = ed.createComponentSnapshot(ed.getLocalBounds(), true, 1.0f);   /* (the ? and Ko-fi too) */
+        if (juce::SystemStats::getEnvironmentVariable("EDITOR", {}).isNotEmpty()) {
+            for (auto *c : ed.getChildren()) if (dynamic_cast<welcome::Card *>(c) != nullptr) c->setVisible(false);
+            ed.resized();   /* the shell's own scale again */
+            img = ed.createComponentSnapshot(ed.getLocalBounds(), true, 2.0f);
+        }   /* (the ? and Ko-fi too) */
         juce::File f = juce::File::getCurrentWorkingDirectory().getChildFile(out);
         f.deleteFile();
         juce::FileOutputStream os(f);
