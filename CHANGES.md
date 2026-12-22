@@ -7,7 +7,9 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
-- New colour: the panel and the MPC pages are now in a deep midnight blue instead of green [minor]
+
+## 2.3
+- New colour: the panel and the MPC pages are now in a deep midnight blue instead of green
 - More room: the panel is larger, every section on one grid, the faders further apart, EFFECTS over its whole width
 - Knobs, fader caps, keys, LEDs, screws and the display are now modelled and rendered in 3D, each with its own wear; the glass mirrors a window, a little dust and a hair here and there
 - MPC: all eight pages with the new rendered knobs, faders, keys and LEDs
