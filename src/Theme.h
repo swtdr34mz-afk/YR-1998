@@ -4,16 +4,16 @@
 #pragma once
 #include <juce_graphics/juce_graphics.h>
 
-/* The palette: the body a deep green metallic in satin, the sections a matt black print with crisp edges, brass titles,
+/* The palette: the body a deep blue metallic in satin, the sections a matt black print with crisp edges, brass titles,
  * white print, brushed aluminium knob caps, dark rubber keys, a cyan VFD. */
 namespace jp_theme {
 using juce::Colour;
 /* the body: the lacquer the sections sit in */
-const Colour BODY(0xff2e4a45);
+const Colour BODY(0xff1a3b5e);
 /* the sections: a black print in the coat (matt, crisp edges) */
 const Colour BOX(0xff151517), BOX_EDGE(0x00000000);
 /* the print: the sections' titles, the labels, the group names and their lines, the scales */
-const Colour TITLE(0xffe2b04e), PRINT(0xfff3f2ec), SUB(0xffc6d8d1), GROUP(0xfff3f2ec), SCALE(0xffe9e8e2);
+const Colour TITLE(0xffe2b04e), PRINT(0xfff3f2ec), SUB(0xffc3d2e2), GROUP(0xfff3f2ec), SCALE(0xffe9e8e2);
 /* the brand on the body */
 const Colour BRAND(0xffe2b04e), BRAND2(0xfff3f2ec);
 /* the keys (rubber) and their LEDs */

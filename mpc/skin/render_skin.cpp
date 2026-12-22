@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (YR-1998) */
-/* YR-1998's MPC skin, drawn with the VST3's own art (src/Art.cpp: the green lacquer with its black printed boxes, the
- * fluted knobs, the slider caps and slots, the rubber keys with their red LEDs; src/Theme.h: the colours): each page
+/* YR-1998's MPC skin, drawn with the VST3's own art (src/Art.cpp: the blue lacquer with its black printed boxes;
+ * src/Parts.cpp: the knobs, slider caps, slots, keys and LEDs rendered in 3D; src/Theme.h: the colours): each page
  * laid out as sections side by side, filling the screen (the knobs as large as their cell allows, for a finger on the
  * MPC Live 3's small screen), then cut up: its background (the lacquer, the boxes, titles and names, the knobs'
  * bodies, the slots, the maker's tag) and every control at every value (a knob's pointer or a slider's cap as a film
@@ -17,6 +17,7 @@
  *
  *   yr1998_skin_render <out folder> [--preview] [factory sound]                                              */
 #include "../../src/Art.h"
+#include "../../src/Parts.h"
 #include "../../src/Theme.h"
 #include "jp.h"
 #include "presets.h"
@@ -133,7 +134,7 @@ juce::uint32 seedOf(int p, int salt) { return (juce::uint32)(p * 2654435761u) ^ 
 
 /* --------------------------------------------------------------------------- the geometry --- */
 constexpr float KW = 78.0f, FW = 54.0f, BCOL = 132.0f, CELL_H = 60.0f, GROUP_GAP = 14.0f, GROUP_LABEL = 16.0f;
-constexpr float FADER_Y = 96.0f, FADER_LEN = 226.0f, CAPS = 1.35f;   /* CAPS: the slider cap's scale (52 x 44 units) */
+constexpr float FADER_Y = 96.0f, FADER_LEN = 226.0f, CAPS = 1.2f;   /* CAPS: the slider cap's scale (54 x 34 units) */
 
 struct Item {
     enum IK { IKNOB, IFADER, ITOGGLE, IRADIO, ICYCLE, IPRESS } k;
@@ -185,9 +186,10 @@ Layout layout(const Page &pg)
                 faders = true;
                 Item it{ Item::IFADER, c.p };
                 it.cx = cx + FW * grow * 0.5f;
-                it.r = { it.cx - 40.0f, FADER_Y - 34.0f, 80.0f, FADER_LEN + 68.0f };
+                const float half = juce::jmin(FW * grow * 0.5f, jp_parts::CAP_W * CAPS * 0.5f);   /* (the cap with its shadow) */
+                it.r = { it.cx - half, FADER_Y - 26.0f, half * 2.0f, FADER_LEN + 74.0f };
                 L.items.push_back(it);
-                L.texts.push_back({ { it.cx, FADER_Y + FADER_LEN + 40.0f }, c.label, 15.0f, FW * grow });
+                L.texts.push_back({ { it.cx, FADER_Y + FADER_LEN + 56.0f }, c.label, 15.0f, FW * grow });
                 cx += FW * grow;
             } else if (c.k == KNOB) kn.push_back(&c);
             else bt.push_back(&c);
@@ -208,9 +210,9 @@ Layout layout(const Page &pg)
                 float kx = rowX + kw * ((float)col + 0.5f), ky = y0 + cellH * (float)row + 26.0f + d * 0.5f;
                 Item it{ Item::IKNOB, kn[i]->p };
                 it.d = d;
-                it.r = Rectangle<float>(d, d).withCentre({ kx, ky });
+                it.r = Rectangle<float>(d + 4.0f, d + 4.0f).withCentre({ kx, ky });
                 L.items.push_back(it);
-                L.texts.push_back({ { kx, ky - d * 0.5f - 15.0f }, kn[i]->label, 12.5f, kw - 6.0f });
+                L.texts.push_back({ { kx, ky - d * 0.5f - 18.0f }, kn[i]->label, 12.5f, kw - 6.0f });
             }
             cx += (float)cols * kw;
         }
@@ -282,18 +284,50 @@ Layout layout(const Page &pg)
 float posOf(int p) { return (float)(val(p) - lo(p)) / (float)juce::jmax(1, hi(p) - lo(p)); }
 float faderY(const Item &it) { return FADER_Y + FADER_LEN * (1.0f - posOf(it.p)); }
 
+/* the rendered key (96 x 72 units, its well 58.5 x 34.5 in the middle) at any size: the corners as they are, the rest stretched */
+void keyPart(juce::Graphics &g, Rectangle<float> well, juce::uint32 seed)
+{
+    static const char *name[3] = { "key0_png", "key1_png", "key2_png" };
+    int n = 0;
+    const char *d = BinaryData::getNamedResource(name[(seed / 5u) % 3u], n);
+    auto im = juce::ImageCache::getFromMemory(d, n);
+    const float px = (float)im.getWidth() / 96.0f, sc = 1.1f, mx = 18.75f, e = 30.0f;
+    auto r = well.expanded(mx * sc);
+    const float sx[4] = { 0, e, 96.0f - e, 96.0f }, sy[4] = { 0, e, 72.0f - e, 72.0f };
+    const float tx[4] = { r.getX(), r.getX() + e * sc, r.getRight() - e * sc, r.getRight() },
+                ty[4] = { r.getY(), r.getY() + e * sc, r.getBottom() - e * sc, r.getBottom() };
+    /* (put together in one picture at the screen's own pixels: no seams) */
+    juce::Image out(juce::Image::ARGB, (int)std::lround(r.getWidth() * S * 2), (int)std::lround(r.getHeight() * S * 2), true);
+    {
+        juce::Graphics o(out);
+        o.setImageResamplingQuality(juce::Graphics::highResamplingQuality);
+        auto R = [](float v) { return (int)std::lround(v); };
+        for (int y = 0; y < 3; y++)
+            for (int x = 0; x < 3; x++) {
+                const int ax = R(sx[x] * px), bx = R(sx[x + 1] * px), ay = R(sy[y] * px), by = juce::jmin(im.getHeight(), R(sy[y + 1] * px));
+                const int cx = R((tx[x] - r.getX()) * S * 2), dx = R((tx[x + 1] - r.getX()) * S * 2), cy = R((ty[y] - r.getY()) * S * 2), dy = R((ty[y + 1] - r.getY()) * S * 2);
+                o.drawImage(im, cx, cy, dx - cx, dy - cy, ax, ay, bx - ax, by - ay);
+            }
+    }
+    juce::Graphics::ScopedSaveState ss(g);
+    g.setImageResamplingQuality(juce::Graphics::highResamplingQuality);
+    g.setOpacity(1.0f);
+    g.drawImage(out, r, juce::RectanglePlacement::stretchToFit);
+}
+
 /* a rubber key (the VST's, larger), its words on it; lit: its red LED in the corner. sub: a cycling key's name, small,
  * over its value */
 void key(juce::Graphics &g, Rectangle<float> r, bool lit, const juce::String &words, juce::uint32 seed, const juce::String &sub = {})
 {
     auto k = r.reduced(6.0f, 6.0f);
-    jp_art::jpKey(g, k, lit, seed, jp_theme::KEY_TOP, jp_theme::KEY_BOTTOM);
-    jp_art::led(g, { k.getX() + 11.0f, k.getY() + 11.0f }, 4.5f, jp_theme::LED, lit ? 1.0f : 0.0f);
+    keyPart(g, k, seed);
+    const bool narrow = k.getWidth() < 100.0f;
+    jp_parts::led(g, { k.getX() + (narrow ? 11.5f : 14.0f), k.getY() + (narrow ? 11.5f : 14.0f) }, narrow ? 3.8f : 4.6f, lit ? 1.0f : 0.0f, 17.0f);
     auto area = k.reduced(8.0f, 4.0f);
     float th = juce::jmin(16.0f, k.getHeight() * (sub.isEmpty() ? 0.38f : 0.32f));
     auto f = headFont(th);
-    while (th > 8.0f && juce::GlyphArrangement::getStringWidth(f, words) > area.getWidth() - 14.0f) f = headFont(th -= 0.5f);
-    float cy = k.getCentreY();
+    while (th > 8.0f && juce::GlyphArrangement::getStringWidth(f, words) > area.getWidth() - (narrow ? 4.0f : 26.0f)) f = headFont(th -= 0.5f);
+    float cy = k.getCentreY() + (narrow ? 5.0f : 0.0f);
     if (sub.isNotEmpty()) {
         g.setColour(jp_theme::TITLE.withAlpha(0.95f));
         text(g, sub, { k.getCentreX(), k.getY() + k.getHeight() * 0.28f }, printFont(10.5f), area.getWidth() - 20.0f);
@@ -305,31 +339,39 @@ void key(juce::Graphics &g, Rectangle<float> r, bool lit, const juce::String &wo
     text(g, words, { k.getCentreX(), cy }, f);
 }
 
-/* the knob's pointer, as on the VST: black on the pale cap, white on the fluted skirt */
-void pointer(juce::Graphics &g, Rectangle<float> r, float pos, juce::uint32 seed)
+/* the knob, whole: its flutes turn with it, the light stays (the panel's is about 66 units wide: its pointer grows with it) */
+void knob(juce::Graphics &g, const Item &it, float pos)
 {
-    const float c = r.getCentreX(), cy = r.getCentreY(), R = r.getWidth() * 0.5f, Rc = R * 0.62f, k = r.getWidth() / 60.0f;
-    const float a = (-0.75f + 1.5f * pos) * juce::MathConstants<float>::pi, sx = std::sin(a), sy = -std::cos(a);
-    g.setColour(Colour(0xff151618));
-    g.drawLine(c + sx * Rc * 0.18f, cy + sy * Rc * 0.18f, c + sx * Rc * 0.9f, cy + sy * Rc * 0.9f, 2.6f * k);
-    g.setColour(Colour(0x60000000));
-    g.drawLine(c + sx * R * 0.66f + 0.5f, cy + sy * R * 0.66f + 0.7f, c + sx * R * 0.97f + 0.5f, cy + sy * R * 0.97f + 0.7f, 3.4f * k);
-    g.setColour(Colour(0xfff2f1ec).withAlpha((seed % 5u) == 0 ? 0.8f : 0.97f));
-    g.drawLine(c + sx * R * 0.66f, cy + sy * R * 0.66f, c + sx * R * 0.97f, cy + sy * R * 0.97f, 2.8f * k);
+    const float k = it.d / 66.0f;
+    juce::Graphics::ScopedSaveState ss(g);
+    g.addTransform(juce::AffineTransform::scale(k).translated(it.r.getCentreX(), it.r.getCentreY()));
+    jp_parts::knob(g, {}, 66.0f, seedOf(it.p, 1), (-0.75f + 1.5f * pos) * juce::MathConstants<float>::pi);
 }
 
 void drawItem(juce::Graphics &g, const Item &it)
 {
     switch (it.k) {
-    case Item::IKNOB: pointer(g, it.r, posOf(it.p), seedOf(it.p, 1)); break;
+    case Item::IKNOB: knob(g, it, posOf(it.p)); break;
     case Item::IFADER: {
         const float y = faderY(it);
-        auto cap = jp_art::cap(seedOf(it.p, 2), S * 2.0f, it.cx, y);
-        juce::Graphics::ScopedSaveState ss(g);
-        g.reduceClipRegion(it.r.toNearestInt());
+        /* (its shadow runs out before the control's own picture ends: no edge) */
+        auto r = Rectangle<float>(jp_parts::CAP_W * CAPS, jp_parts::CAP_H * CAPS).withCentre({ it.cx, y });
+        const float q = S * 2.0f, room = 11.0f;
+        juce::Image im(juce::Image::ARGB, (int)std::ceil(r.getWidth() * q), (int)std::ceil(r.getHeight() * q), true);
+        {
+            juce::Graphics o(im);
+            o.addTransform(juce::AffineTransform::scale(q).translated(-r.getX() * q, -r.getY() * q));
+            jp_parts::cap(o, { it.cx, y }, seedOf(it.p, 2), CAPS);
+        }
+        const float cx0 = it.cx - 28.0f * CAPS, cx1 = it.cx + 28.0f * CAPS;   /* (the cap itself stays whole) */
+        for (int px = 0; px < im.getWidth(); px++) {
+            const float x = r.getX() + ((float)px + 0.5f) / q, d = juce::jmin(x - it.r.getX(), it.r.getRight() - x);
+            const float a = x > cx0 && x < cx1 ? 1.0f : juce::jlimit(0.0f, 1.0f, d / room);
+            if (a < 1.0f) for (int py = 0; py < im.getHeight(); py++) im.multiplyAlphaAt(px, py, a);
+        }
         g.setOpacity(1.0f);
-        g.drawImage(cap, Rectangle<float>(it.cx - jp_art::CAP_CX * CAPS, y - jp_art::CAP_CY * CAPS, jp_art::CAP_W * CAPS, jp_art::CAP_H * CAPS),
-                    juce::RectanglePlacement::stretchToFit);
+        g.setImageResamplingQuality(juce::Graphics::highResamplingQuality);
+        g.drawImage(im, r, juce::RectanglePlacement::stretchToFit);
         break;
     }
     case Item::ITOGGLE: key(g, it.r, val(it.p) > 0, it.label, seedOf(it.p, 3)); break;
@@ -360,16 +402,27 @@ juce::Image backgroundRaw(const Layout &L, int pageNo)
     }
     for (auto &t : L.texts) { g.setColour(jp_theme::PRINT); text(g, t.s, t.c, printFont(t.h), t.room); }
     for (auto &it : L.items) {
-        if (it.k == Item::IKNOB) {       /* the knob's body (its pointer is the control's) */
-            auto body = jp_art::jpKnob(it.d, seedOf(it.p, 1), S * 2.0f);
-            g.setOpacity(1.0f);          /* (a picture takes the colour's alpha) */
-            g.drawImage(body, it.r.expanded(15.0f), juce::RectanglePlacement::stretchToFit);
+        if (it.k == Item::IKNOB) {       /* its printed scale (the knob is the control's) */
+            const float R = it.d * 0.5f;
+            g.setColour(jp_theme::SCALE.withAlpha(0.75f));
+            for (int k = 0; k <= 10; k++) {
+                const float a = (-0.75f + 0.15f * (float)k) * juce::MathConstants<float>::pi, sx = std::sin(a), sy = -std::cos(a);
+                const float r0 = R + 4.0f, r1 = R + (k % 5 ? 6.5f : 8.0f);
+                g.drawLine(it.r.getCentreX() + sx * r0, it.r.getCentreY() + sy * r0, it.r.getCentreX() + sx * r1, it.r.getCentreY() + sy * r1, 1.2f);
+            }
         } else if (it.k == Item::IFADER) {
-            jp_art::sliderSlot(g, { it.cx - 3.0f, FADER_Y - 4.0f, 6.0f, FADER_LEN + 8.0f });
+            jp_parts::slot(g, { it.cx - 5.5f, FADER_Y - 6.0f, 11.0f, FADER_LEN + 12.0f });
             g.setColour(jp_theme::SCALE.withAlpha(0.7f));
             for (int k = 0; k <= 10; k++)
                 g.fillRect(it.cx - 20.0f, FADER_Y + FADER_LEN * (float)k / 10.0f - 0.5f, k % 5 ? 6.0f : 9.0f, 1.0f);
         }
+    }
+    {                                    /* a little dust, a hair, never across a name */
+        std::vector<Rectangle<float>> feet, print;
+        for (auto &it : L.items) { feet.push_back(it.r); print.push_back(it.r); }
+        for (auto &t : L.texts) print.push_back(Rectangle<float>(120.0f, 24.0f).withCentre(t.c));
+        for (auto &z : L.secs) print.push_back(z.r.withHeight(32.0f));
+        jp_parts::dust(g, { 6, 6, W - 12, H - 12 }, feet, 0x5ED1u + 977u * (juce::uint32)pageNo, print);
     }
     g.setColour(jp_theme::BRAND);
     g.setFont(headFont(13.0f));
@@ -383,11 +436,12 @@ juce::Image backgroundRaw(const Layout &L, int pageNo)
     return bg;
 }
 void light(juce::Graphics &g) { jp_art::roomLight(g, { 0, 0, W, H }, jp_art::LAMP); }
-juce::Image background(const juce::Image &raw)
+juce::Image background(const juce::Image &raw, const Layout &L)
 {
     juce::Image bg = raw.createCopy();
     juce::Graphics g(bg);
     g.addTransform(juce::AffineTransform::scale(S));
+    for (auto &it : L.items) if (it.k == Item::IKNOB) drawItem(g, it);   /* (their shadow reaches past the control's own picture) */
     light(g);
     return bg;
 }
@@ -435,7 +489,7 @@ juce::var cutPage(const Page &pg, int pageNo, const juce::File &dir)
         return f;
     };
     juce::String bgName = name + "_panel.png";
-    writePng(background(raw), dir.getChildFile(bgName));
+    writePng(background(raw, L), dir.getChildFile(bgName));
     juce::Array<juce::var> list;
     std::vector<bool> radioDone(L.items.size(), false);
     for (size_t i = 0; i < L.items.size(); i++) {

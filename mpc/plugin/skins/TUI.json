@@ -241,7 +241,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "osc_000_knob_p2.png",
-                    "numFrames": 74,
+                    "numFrames": 71,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -257,7 +257,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               },
               {
@@ -284,7 +284,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               }
             ]
@@ -343,7 +343,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "osc_001_knob_p3.png",
-                    "numFrames": 75,
+                    "numFrames": 72,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -359,7 +359,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               },
               {
@@ -386,7 +386,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               }
             ]
@@ -461,7 +461,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               },
               {
@@ -488,7 +488,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               }
             ]
@@ -547,7 +547,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "osc_010_knob_p7.png",
-                    "numFrames": 74,
+                    "numFrames": 71,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -563,7 +563,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               },
               {
@@ -590,7 +590,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               }
             ]
@@ -649,7 +649,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "osc_011_knob_p8.png",
-                    "numFrames": 75,
+                    "numFrames": 72,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -665,7 +665,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               },
               {
@@ -692,7 +692,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               }
             ]
@@ -751,7 +751,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "osc_012_knob_p9.png",
-                    "numFrames": 75,
+                    "numFrames": 72,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -767,7 +767,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               },
               {
@@ -794,7 +794,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               }
             ]
@@ -853,7 +853,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "osc_021_knob_p12.png",
-                    "numFrames": 74,
+                    "numFrames": 71,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -869,7 +869,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               },
               {
@@ -896,7 +896,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               }
             ]
@@ -955,7 +955,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "osc_022_knob_p11.png",
-                    "numFrames": 75,
+                    "numFrames": 72,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -971,7 +971,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               },
               {
@@ -998,7 +998,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               }
             ]
@@ -1057,7 +1057,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "pitch_000_knob_p13.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1073,7 +1073,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -1100,7 +1100,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -1159,7 +1159,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "pitch_001_knob_p14.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1175,7 +1175,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -1202,7 +1202,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -1261,7 +1261,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "pitch_002_knob_p15.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1277,7 +1277,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -1304,7 +1304,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -1363,7 +1363,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "pitch_003_knob_p16.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1379,7 +1379,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -1406,7 +1406,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -1465,7 +1465,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "pitch_004_knob_p50.png",
-                    "numFrames": 54,
+                    "numFrames": 52,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1481,7 +1481,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               },
               {
@@ -1508,7 +1508,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               }
             ]
@@ -1583,7 +1583,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -1610,7 +1610,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -1669,7 +1669,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "pitch_008_knob_p52.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1685,7 +1685,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -1712,7 +1712,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -1771,7 +1771,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_000_knob_p20.png",
-                    "numFrames": 74,
+                    "numFrames": 71,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1787,7 +1787,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 131 131"
+                  "bounds": "0 0 137 137"
                 }
               },
               {
@@ -1814,7 +1814,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 131 131"
+                  "bounds": "0 0 137 137"
                 }
               }
             ]
@@ -1873,7 +1873,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_001_knob_p21.png",
-                    "numFrames": 74,
+                    "numFrames": 71,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1889,7 +1889,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 131 131"
+                  "bounds": "0 0 137 137"
                 }
               },
               {
@@ -1916,7 +1916,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 131 131"
+                  "bounds": "0 0 137 137"
                 }
               }
             ]
@@ -1975,7 +1975,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_002_knob_p24.png",
-                    "numFrames": 74,
+                    "numFrames": 71,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -1991,7 +1991,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               },
               {
@@ -2018,7 +2018,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 131"
+                  "bounds": "0 0 136 137"
                 }
               }
             ]
@@ -2077,7 +2077,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_003_knob_p22.png",
-                    "numFrames": 75,
+                    "numFrames": 72,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2093,7 +2093,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 131 130"
+                  "bounds": "0 0 137 136"
                 }
               },
               {
@@ -2120,7 +2120,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 131 130"
+                  "bounds": "0 0 137 136"
                 }
               }
             ]
@@ -2179,7 +2179,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_004_knob_p23.png",
-                    "numFrames": 75,
+                    "numFrames": 72,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2195,7 +2195,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 131 130"
+                  "bounds": "0 0 137 136"
                 }
               },
               {
@@ -2222,7 +2222,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 131 130"
+                  "bounds": "0 0 137 136"
                 }
               }
             ]
@@ -2281,7 +2281,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_005_knob_p29.png",
-                    "numFrames": 75,
+                    "numFrames": 72,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2297,7 +2297,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               },
               {
@@ -2324,7 +2324,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 130 130"
+                  "bounds": "0 0 136 136"
                 }
               }
             ]
@@ -2383,7 +2383,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_016_fader_p25.png",
-                    "numFrames": 22,
+                    "numFrames": 21,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2399,7 +2399,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 139 450"
                 }
               },
               {
@@ -2426,7 +2426,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 139 450"
                 }
               }
             ]
@@ -2485,7 +2485,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_017_fader_p26.png",
-                    "numFrames": 22,
+                    "numFrames": 21,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2501,7 +2501,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 140 450"
                 }
               },
               {
@@ -2528,7 +2528,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 140 450"
                 }
               }
             ]
@@ -2587,7 +2587,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_018_fader_p27.png",
-                    "numFrames": 22,
+                    "numFrames": 21,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2603,7 +2603,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 139 450"
                 }
               },
               {
@@ -2630,7 +2630,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 139 450"
                 }
               }
             ]
@@ -2689,7 +2689,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "filter_019_fader_p28.png",
-                    "numFrames": 22,
+                    "numFrames": 21,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2705,7 +2705,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 140 450"
                 }
               },
               {
@@ -2732,7 +2732,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 140 450"
                 }
               }
             ]
@@ -2791,7 +2791,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_000_fader_p32.png",
-                    "numFrames": 22,
+                    "numFrames": 21,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2807,7 +2807,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 133 450"
                 }
               },
               {
@@ -2834,7 +2834,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 133 450"
                 }
               }
             ]
@@ -2893,7 +2893,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_001_fader_p33.png",
-                    "numFrames": 22,
+                    "numFrames": 21,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -2909,7 +2909,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 134 450"
                 }
               },
               {
@@ -2936,7 +2936,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 134 450"
                 }
               }
             ]
@@ -2995,7 +2995,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_002_fader_p34.png",
-                    "numFrames": 22,
+                    "numFrames": 21,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3011,7 +3011,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 133 450"
                 }
               },
               {
@@ -3038,7 +3038,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 133 450"
                 }
               }
             ]
@@ -3097,7 +3097,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_003_fader_p35.png",
-                    "numFrames": 22,
+                    "numFrames": 21,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3113,7 +3113,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 134 450"
                 }
               },
               {
@@ -3140,7 +3140,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 120 441"
+                  "bounds": "0 0 134 450"
                 }
               }
             ]
@@ -3199,7 +3199,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_004_knob_p30.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3215,7 +3215,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -3242,7 +3242,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -3301,7 +3301,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_005_knob_p31.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3317,7 +3317,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -3344,7 +3344,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -3403,7 +3403,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_006_knob_p36.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3419,7 +3419,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -3446,7 +3446,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -3505,7 +3505,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_007_knob_p53.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3521,7 +3521,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -3548,7 +3548,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -3607,7 +3607,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_008_knob_p54.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3623,7 +3623,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -3650,7 +3650,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -3709,7 +3709,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "amp_009_knob_p55.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3725,7 +3725,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -3752,7 +3752,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -3811,7 +3811,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "lfo_000_knob_p38.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3827,7 +3827,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -3854,7 +3854,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -3913,7 +3913,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "lfo_001_knob_p39.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -3929,7 +3929,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -3956,7 +3956,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -4015,7 +4015,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "lfo_026_knob_p41.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4031,7 +4031,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -4058,7 +4058,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -4117,7 +4117,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "lfo_027_knob_p42.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4133,7 +4133,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -4160,7 +4160,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -4219,7 +4219,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "lfo_028_knob_p43.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4235,7 +4235,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -4262,7 +4262,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -4321,7 +4321,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "lfo_029_knob_p44.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4337,7 +4337,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -4364,7 +4364,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -4423,7 +4423,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "fx_000_knob_p57.png",
-                    "numFrames": 54,
+                    "numFrames": 52,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4439,7 +4439,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               },
               {
@@ -4466,7 +4466,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               }
             ]
@@ -4525,7 +4525,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "fx_014_knob_p59.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4541,7 +4541,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -4568,7 +4568,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -4627,7 +4627,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "fx_015_knob_p61.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4643,7 +4643,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -4670,7 +4670,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -4729,7 +4729,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "fx_016_knob_p62.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4745,7 +4745,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -4772,7 +4772,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -4831,7 +4831,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "arp_000_knob_p68.png",
-                    "numFrames": 54,
+                    "numFrames": 52,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4847,7 +4847,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               },
               {
@@ -4874,7 +4874,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               }
             ]
@@ -4933,7 +4933,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "menu_000_knob_p48.png",
-                    "numFrames": 54,
+                    "numFrames": 52,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -4949,7 +4949,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               },
               {
@@ -4976,7 +4976,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               }
             ]
@@ -5035,7 +5035,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "menu_007_knob_p70.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -5051,7 +5051,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -5078,7 +5078,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -5137,7 +5137,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "menu_008_knob_p72.png",
-                    "numFrames": 62,
+                    "numFrames": 60,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -5153,7 +5153,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               },
               {
@@ -5180,7 +5180,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 156 156"
+                  "bounds": "0 0 162 162"
                 }
               }
             ]
@@ -5239,7 +5239,7 @@
                     "version": 3,
                     "knobType": "FilmStrip",
                     "filmStrip": "menu_015_knob_p0.png",
-                    "numFrames": 54,
+                    "numFrames": 52,
                     "invert": false,
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
@@ -5255,7 +5255,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               },
               {
@@ -5282,7 +5282,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 180 180"
+                  "bounds": "0 0 186 186"
                 }
               }
             ]
@@ -5477,7 +5477,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "107 216 130 131"
+                "bounds": "104 213 136 137"
               }
             },
             {
@@ -5506,7 +5506,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "107 415 130 130"
+                "bounds": "104 412 136 136"
               }
             },
             {
@@ -5745,7 +5745,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "436 216 130 131"
+                "bounds": "433 213 136 137"
               }
             },
             {
@@ -5774,7 +5774,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "714 216 130 131"
+                "bounds": "711 213 136 137"
               }
             },
             {
@@ -5803,7 +5803,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "436 415 130 130"
+                "bounds": "433 412 136 136"
               }
             },
             {
@@ -5832,7 +5832,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "714 415 130 130"
+                "bounds": "711 412 136 136"
               }
             },
             {
@@ -6101,7 +6101,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1043 216 130 131"
+                "bounds": "1040 213 136 137"
               }
             },
             {
@@ -6130,7 +6130,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1043 415 130 130"
+                "bounds": "1040 412 136 136"
               }
             },
             {
@@ -6285,7 +6285,7 @@
             }
           ]
         },
-        "qlinkBoundsData": ["430 210 420 341"]
+        "qlinkBoundsData": ["427 207 426 347"]
       },
       {
         "version": 1,
@@ -6363,7 +6363,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "94 136 156 156"
+                "bounds": "91 133 162 162"
               }
             },
             {
@@ -6392,7 +6392,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "372 136 156 156"
+                "bounds": "369 133 162 162"
               }
             },
             {
@@ -6421,7 +6421,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "94 380 156 156"
+                "bounds": "91 377 162 162"
               }
             },
             {
@@ -6450,7 +6450,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "372 380 156 156"
+                "bounds": "369 377 162 162"
               }
             },
             {
@@ -6479,7 +6479,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "689 291 180 180"
+                "bounds": "686 288 186 186"
               }
             },
             {
@@ -6568,7 +6568,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1030 136 156 156"
+                "bounds": "1027 133 162 162"
               }
             },
             {
@@ -6597,12 +6597,12 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1030 380 156 156"
+                "bounds": "1027 377 162 162"
               }
             }
           ]
         },
-        "qlinkBoundsData": ["88 130 446 412"]
+        "qlinkBoundsData": ["85 127 452 418"]
       },
       {
         "version": 1,
@@ -6680,7 +6680,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "68 216 131 131"
+                "bounds": "65 213 137 137"
               }
             },
             {
@@ -6709,7 +6709,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "270 216 131 131"
+                "bounds": "267 213 137 137"
               }
             },
             {
@@ -6738,7 +6738,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "472 216 130 131"
+                "bounds": "469 213 136 137"
               }
             },
             {
@@ -6767,7 +6767,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "68 415 131 130"
+                "bounds": "65 412 137 136"
               }
             },
             {
@@ -6796,7 +6796,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "270 415 131 130"
+                "bounds": "267 412 137 136"
               }
             },
             {
@@ -6825,7 +6825,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "472 415 130 130"
+                "bounds": "469 412 136 136"
               }
             },
             {
@@ -6999,7 +6999,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "699 93 120 441"
+                "bounds": "689 105 139 450"
               }
             },
             {
@@ -7028,7 +7028,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "838 93 120 441"
+                "bounds": "828 105 140 450"
               }
             },
             {
@@ -7057,7 +7057,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "978 93 120 441"
+                "bounds": "968 105 139 450"
               }
             },
             {
@@ -7086,12 +7086,12 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1117 93 120 441"
+                "bounds": "1107 105 140 450"
               }
             }
           ]
         },
-        "qlinkBoundsData": ["693 87 550 453", "264 409 344 142"]
+        "qlinkBoundsData": ["683 99 570 462", "261 406 350 148"]
       },
       {
         "version": 1,
@@ -7169,7 +7169,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "40 93 120 441"
+                "bounds": "33 105 133 450"
               }
             },
             {
@@ -7198,7 +7198,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "173 93 120 441"
+                "bounds": "166 105 134 450"
               }
             },
             {
@@ -7227,7 +7227,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "307 93 120 441"
+                "bounds": "300 105 133 450"
               }
             },
             {
@@ -7256,7 +7256,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "440 93 120 441"
+                "bounds": "433 105 134 450"
               }
             },
             {
@@ -7285,7 +7285,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "636 136 156 156"
+                "bounds": "633 133 162 162"
               }
             },
             {
@@ -7314,7 +7314,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "829 136 156 156"
+                "bounds": "826 133 162 162"
               }
             },
             {
@@ -7343,7 +7343,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "636 380 156 156"
+                "bounds": "633 377 162 162"
               }
             },
             {
@@ -7372,7 +7372,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "829 380 156 156"
+                "bounds": "826 377 162 162"
               }
             },
             {
@@ -7401,7 +7401,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1073 136 156 156"
+                "bounds": "1070 133 162 162"
               }
             },
             {
@@ -7430,12 +7430,12 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1073 380 156 156"
+                "bounds": "1070 377 162 162"
               }
             }
           ]
         },
-        "qlinkBoundsData": ["34 87 532 453", "630 130 361 412", "1067 130 168 412"]
+        "qlinkBoundsData": ["27 99 546 462", "627 127 367 418", "1064 127 174 418"]
       },
       {
         "version": 1,
@@ -7513,7 +7513,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "116 136 156 156"
+                "bounds": "113 133 162 162"
               }
             },
             {
@@ -7542,7 +7542,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "116 380 156 156"
+                "bounds": "113 377 162 162"
               }
             },
             {
@@ -8167,7 +8167,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "686 136 156 156"
+                "bounds": "683 133 162 162"
               }
             },
             {
@@ -8196,7 +8196,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1008 136 156 156"
+                "bounds": "1005 133 162 162"
               }
             },
             {
@@ -8225,7 +8225,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "686 380 156 156"
+                "bounds": "683 377 162 162"
               }
             },
             {
@@ -8254,12 +8254,12 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1008 380 156 156"
+                "bounds": "1005 377 162 162"
               }
             }
           ]
         },
-        "qlinkBoundsData": ["110 130 168 412", "680 130 490 412"]
+        "qlinkBoundsData": ["107 127 174 418", "677 127 496 418"]
       },
       {
         "version": 1,
@@ -8337,7 +8337,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "88 291 180 180"
+                "bounds": "85 288 186 186"
               }
             },
             {
@@ -8756,7 +8756,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "442 303 156 156"
+                "bounds": "439 300 162 162"
               }
             },
             {
@@ -8785,7 +8785,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "733 303 156 156"
+                "bounds": "730 300 162 162"
               }
             },
             {
@@ -8814,7 +8814,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1024 303 156 156"
+                "bounds": "1021 300 162 162"
               }
             },
             {
@@ -9479,7 +9479,7 @@
             }
           ]
         },
-        "qlinkBoundsData": ["82 285 1104 192"]
+        "qlinkBoundsData": ["79 282 1110 198"]
       },
       {
         "version": 1,
@@ -9557,7 +9557,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "202 246 180 180"
+                "bounds": "199 243 186 186"
               }
             },
             {
@@ -10483,7 +10483,7 @@
             }
           ]
         },
-        "qlinkBoundsData": ["196 240 192 192"]
+        "qlinkBoundsData": ["193 237 198 198"]
       },
       {
         "version": 1,
@@ -10561,7 +10561,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "62 246 180 180"
+                "bounds": "59 243 186 186"
               }
             },
             {
@@ -10770,7 +10770,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "562 136 156 156"
+                "bounds": "559 133 162 162"
               }
             },
             {
@@ -10799,7 +10799,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "562 380 156 156"
+                "bounds": "559 377 162 162"
               }
             },
             {
@@ -11008,7 +11008,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1038 291 180 180"
+                "bounds": "1035 288 186 186"
               }
             },
             {

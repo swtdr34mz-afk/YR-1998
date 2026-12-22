@@ -15,9 +15,10 @@ else()
     FetchContent_MakeAvailable(juce)
 endif()
 set(R ${CMAKE_CURRENT_SOURCE_DIR}/../..)
-set(SRCS ${R}/swtd-remote/SwtdRemote.cpp ${R}/src/PluginProcessor.cpp ${R}/src/PluginEditor.cpp ${R}/src/PanelView.cpp ${R}/src/Palette.cpp ${R}/src/Art.cpp
+set(SRCS ${R}/swtd-remote/SwtdRemote.cpp ${R}/src/PluginProcessor.cpp ${R}/src/PluginEditor.cpp ${R}/src/PanelView.cpp ${R}/src/Fader.cpp ${R}/src/StudioView.cpp ${R}/src/Art.cpp ${R}/src/Parts.cpp
     ${R}/dsp/jp.c ${R}/dsp/params.c ${R}/dsp/presets.c ${R}/dsp/fx.c)
-juce_add_binary_data(JPRenderData SOURCES
+file(GLOB JP_PARTS CONFIGURE_DEPENDS ${R}/res/parts/*.png)
+juce_add_binary_data(JPRenderData SOURCES ${JP_PARTS}
     ${R}/fonts/Poppins-Medium.ttf ${R}/fonts/Poppins-Bold.ttf ${R}/fonts/BarlowCondensed-SemiBold.ttf
     ${R}/fonts/AnonymousPro-Bold.ttf ${R}/res/swtdr34mz-tag.png)
 set(DEFS JucePlugin_Name="YR-1998" JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0

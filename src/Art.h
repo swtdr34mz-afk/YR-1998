@@ -31,7 +31,7 @@ void releaseCaches();
 void screw(juce::Graphics &g, juce::Point<float> c, float r, juce::uint32 seed, bool black = true);
 void recess(juce::Graphics &g, juce::Rectangle<float> r, float corner, float depth);
 void jack(juce::Graphics &g, juce::Point<float> c, float r);
-void led(juce::Graphics &g, juce::Point<float> c, float r, juce::Colour col, float on);
+void led(juce::Graphics &g, juce::Point<float> c, float r, juce::Colour col, float on, float room = 1000.0f);
 /* a scratch: through the coat to the metal (bright, its edges dark); from a, its way and length; deep 0..1 */
 void scratch(juce::Graphics &g, juce::Point<float> a, float angle, float length, float bend, float deep, juce::uint32 seed);
 /* a chipped corner: the paint gone, the aluminium under it (corner: 0 TL 1 TR 2 BL 3 BR) */

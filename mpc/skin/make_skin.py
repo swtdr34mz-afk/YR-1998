@@ -224,6 +224,9 @@ def main(argv):
     for f in sorted(used):
         if Image:
             im = Image.open(os.path.join(src, f)).convert("RGB")
+            if f.endswith("_panel.png"):   # (a page's background: every colour; 256 of them lose the few brass letters)
+                im.save(os.path.join(out, f), optimize=True)
+                continue
             im.quantize(256, method=Image.MEDIANCUT, dither=Image.NONE).save(os.path.join(out, f), optimize=True)
         else:
             shutil.copy2(os.path.join(src, f), os.path.join(out, f))

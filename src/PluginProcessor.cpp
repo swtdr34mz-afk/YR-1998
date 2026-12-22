@@ -257,6 +257,11 @@ void JpProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffe
     if (buffer.getNumChannels() == 1) for (int i = 0; i < n; i++) l[i] = 0.5f * (l[i] + r[i]);
     for (int c = 2; c < buffer.getNumChannels(); c++) buffer.clear(c, 0, n);
     meter.store(jp_level(engine));
+    {
+        int at = scopeAt.load(std::memory_order_relaxed);
+        for (int i = 0; i < n; i++) { scope[at] = r != nullptr && r != l ? 0.5f * (l[i] + r[i]) : l[i]; at = (at + 1) % SCOPE; }
+        scopeAt.store(at, std::memory_order_release);
+    }
     voices.store(jp_active(engine));
     overload.store(jp_overload(engine));
     arpStep.store(jp_arp_step(engine));
