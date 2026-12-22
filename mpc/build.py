@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 NAME = "YR-1998"
 ENGINE = {"dsp/jp.c": "jp.cpp", "dsp/fx.c": "fx.cpp", "dsp/params.c": "params.cpp", "dsp/presets.c": "presets.cpp",
-          "dsp/jp.h": "jp.h", "dsp/fx.h": "fx.h", "dsp/presets.h": "presets.h", "dsp/swtd_vcm.h": "swtd_vcm.h", "dsp/swtd_out.h": "swtd_out.h"}
+          "dsp/jp.h": "jp.h", "dsp/jp_law.h": "jp_law.h", "dsp/fx.h": "fx.h", "dsp/presets.h": "presets.h", "dsp/swtd_vcm.h": "swtd_vcm.h", "dsp/swtd_out.h": "swtd_out.h"}
 
 
 def run(argv, **kw):

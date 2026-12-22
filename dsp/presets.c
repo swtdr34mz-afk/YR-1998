@@ -1886,6 +1886,7 @@ void jp_legacy_values(int i, float *v)
     for (int k = 0; k < JP_NPARAM; k++) v[k] = jp_param_info(k)->def;
     if (i < 0 || i >= JP_NLEGACY) return;
     for (int k = 0; PV[i][k].id && k < 128; k++) if (idx[i][k] >= 0) v[idx[i][k]] = PV[i][k].v;
+    jp_upgrade_values(v);                /* (made for the knobs as they were to 1.4) */
 }
 
 /* the factory: the INIT PATCH and three SIGNATURE sounds to learn from (Super Saw Pad pad, Brass 1998 poly, Reese 1998 bass) -
@@ -1898,8 +1899,123 @@ const jp_preset_t JP_PRESETS[] = {
     { "Reese 1998", "SIGNATURE" },
 };
 const int JP_NPRESETS = 4;
-static const int JP_PICK[4] = {0, 9, 29, 24};
+/* (these four are set on the knobs as they are now) */
+static const kv_t S0[] = {
+    { "a_level", 0.629921f },
+    { 0, 0 } };
+static const kv_t S1[] = {
+    { "o1_wave", 0.000000f },
+    { "o1_ctrl1", 0.440945f },
+    { "o1_ctrl2", 0.787402f },
+    { "o2_wave", 1.000000f },
+    { "o2_range", 12.000000f },
+    { "o2_ctrl1", 0.259843f },
+    { "o2_fine", 0.551181f },
+    { "balance", 0.204724f },
+    { "f_type", 2.000000f },
+    { "f_slope", 0.000000f },
+    { "f_cutoff", 0.724409f },
+    { "f_reso", 0.078740f },
+    { "f_key", 0.614173f },
+    { "f_env", 0.614173f },
+    { "f_env_a", 0.488189f },
+    { "f_env_d", 0.661417f },
+    { "f_env_s", 0.629921f },
+    { "f_env_r", 0.551181f },
+    { "a_level", 0.488189f },
+    { "a_env_a", 0.377953f },
+    { "a_env_d", 0.708661f },
+    { "a_env_s", 0.913386f },
+    { "a_env_r", 0.566929f },
+    { "a_vel", 0.188976f },
+    { "l2_rate", 0.314961f },
+    { "l2_filter", 0.574803f },
+    { "mfx_type", 0.000000f },
+    { "mfx_level", 0.771654f },
+    { "dly_type", 0.000000f },
+    { "dly_time", 0.720000f },
+    { "dly_fb", 0.346457f },
+    { "dly_level", 0.220472f },
+    { "wheel_lfo", 0.350000f },
+    { 0, 0 } };
+static const kv_t S2[] = {
+    { "o1_wave", 5.000000f },
+    { "o1_ctrl1", 0.157480f },
+    { "o2_wave", 1.000000f },
+    { "o2_ctrl1", 0.259843f },
+    { "o2_fine", 0.574803f },
+    { "balance", 0.503937f },
+    { "p_env", 0.417323f },
+    { "p_env_a", 0.000000f },
+    { "p_env_d", 0.220472f },
+    { "f_type", 2.000000f },
+    { "f_slope", 1.000000f },
+    { "f_cutoff", 0.456693f },
+    { "f_reso", 0.157480f },
+    { "f_key", 0.661417f },
+    { "f_env", 0.771654f },
+    { "f_env_a", 0.157480f },
+    { "f_env_d", 0.488189f },
+    { "f_env_s", 0.488189f },
+    { "f_env_r", 0.409449f },
+    { "f_vel", 0.440945f },
+    { "a_level", 0.629921f },
+    { "a_env_a", 0.070866f },
+    { "a_env_d", 0.629921f },
+    { "a_env_s", 0.850394f },
+    { "a_env_r", 0.299213f },
+    { "a_vel", 0.377953f },
+    { "l1_rate", 0.614173f },
+    { "l1_fade", 0.472441f },
+    { "mfx_type", 1.000000f },
+    { "mfx_level", 0.661417f },
+    { "bass", 0.527559f },
+    { "dly_type", 0.000000f },
+    { "dly_time", 0.600000f },
+    { "dly_fb", 0.236220f },
+    { "dly_level", 0.110236f },
+    { "wheel_lfo", 0.350000f },
+    { 0, 0 } };
+static const kv_t S3[] = {
+    { "o1_wave", 0.000000f },
+    { "o1_ctrl1", 0.267717f },
+    { "o1_ctrl2", 0.692913f },
+    { "o2_wave", 1.000000f },
+    { "o2_range", 12.000000f },
+    { "o2_ctrl1", 0.031496f },
+    { "balance", 0.535433f },
+    { "osc_shift", 2.000000f },
+    { "f_type", 2.000000f },
+    { "f_slope", 1.000000f },
+    { "f_cutoff", 0.488189f },
+    { "f_reso", 0.236220f },
+    { "f_key", 0.629921f },
+    { "f_env", 0.677165f },
+    { "f_env_a", 0.000000f },
+    { "f_env_d", 0.582677f },
+    { "f_env_s", 0.236220f },
+    { "f_env_r", 0.314961f },
+    { "f_vel", 0.314961f },
+    { "f_lfo1", 0.598425f },
+    { "a_level", 0.724409f },
+    { "a_env_a", 0.015748f },
+    { "a_env_d", 0.708661f },
+    { "a_env_s", 0.929134f },
+    { "a_env_r", 0.204724f },
+    { "l1_rate", 0.204724f },
+    { "mono", 1.000000f },
+    { "legato", 1.000000f },
+    { "porta", 1.000000f },
+    { "porta_time", 0.157480f },
+    { "mfx_type", 3.000000f },
+    { "mfx_level", 0.456693f },
+    { "treble", 0.527559f },
+    { "wheel_lfo", 0.350000f },
+    { 0, 0 } };
+static const kv_t *const SV[] = { S0, S1, S2, S3 };
 void jp_preset_values(int i, float *v)
 {
-    jp_legacy_values(JP_PICK[i < 0 || i >= 4 ? 0 : i], v);
+    for (int k = 0; k < JP_NPARAM; k++) v[k] = jp_param_info(k)->def;
+    if (i < 0 || i >= 4) return;
+    for (int k = 0; SV[i][k].id; k++) { int p = jp_param_find(SV[i][k].id); if (p >= 0) v[p] = SV[i][k].v; }
 }

@@ -5,17 +5,13 @@
  * (panning L>R, R>L, short, long; mono short, long). Each reads its parameters straight from the patch's. */
 #pragma once
 
-typedef struct { float b0, b1, b2, a1, a2, z1, z2; } jp_bq_t;
-
 typedef struct {
     float sr;
     /* tone */
-    jp_bq_t lo[2], hi[2]; float tone_bass, tone_treble;
-    /* multi-fx */
-    float *md[2]; int mdn, mdw;
-    float mph, mph2, mfb[2], mhp[2], mlp[2];
-    float ap[2][12], apfb[2];
-    float dlp[2];
+    float tz[4][2];              /* its four one-pole sections, left and right: input and output before */
+    /* multi-fx: one mono line, read twice around a centre */
+    float *md; int mdn, mdw;
+    float mph, mfb, mhp[2], dlp[2];
     float mix_s;                 /* (the multi-fx's level, smoothed) */
     int last_type;
     /* delay */

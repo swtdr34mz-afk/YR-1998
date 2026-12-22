@@ -73,6 +73,8 @@ typedef struct {
 const jp_param_t *jp_param_info(int p);
 float jp_param_max(int p);               /* 1 for a knob or a switch, count - 1 for a choice */
 int jp_param_find(const char *id);       /* -1: none */
+#define JP_LAWS 2                        /* what a knob's position means: 2 since the knobs follow the original's */
+void jp_upgrade_values(float *v);        /* all JP_NPARAM values of a sound saved under 1 (to 1.4): as near as it gets under 2 */
 void jp_value_text(int p, float v, char *out, int len);
 static inline int jp_u127(float v) { int i = (int)(v * 127.0f + 0.5f); return i < 0 ? 0 : i > 127 ? 127 : i; }
 static inline float jp_from127(int i) { return (float)i / 127.0f; }

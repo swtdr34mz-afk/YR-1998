@@ -351,7 +351,7 @@ void JpProcessor::keepLegacyBank()
         jp_legacy_values(k, v.data());
         juce::XmlElement xml("JP8888PATCH");
         xml.setAttribute("name", juce::String(JP_LEGACY[k].name));
-        xml.setAttribute("version", 1);
+        xml.setAttribute("version", JP_LAWS);
         for (int i = 0; i < P_INSTRUMENT; i++) xml.setAttribute(jp_param_info(i)->id, (double)v[(size_t)i]);
         auto f = folder.getChildFile(juce::String(k + 1).paddedLeft('0', 3) + " " + juce::File::createLegalFileName(JP_LEGACY[k].name) + ".jp8888");
         if (!f.existsAsFile())
@@ -376,6 +376,7 @@ void JpProcessor::loadUserPresets()
             /* (by the parameters' ids: a later version's new parameters take INIT's values) */
             for (int i = 0; i < JP_NPARAM; i++)
                 u.v[(size_t)i] = juce::jlimit(0.0f, jp_param_max(i), (float)xml->getDoubleAttribute(jp_param_info(i)->id, def[(size_t)i]));
+            if (xml->getIntAttribute("version", 1) < JP_LAWS) jp_upgrade_values(u.v.data());   /* (saved up to 1.4) */
             userPresets.push_back(std::move(u));
             userCategories.push_back(swtd::presets::categoryOf(f, presetFolder()));
         }
@@ -387,7 +388,7 @@ int JpProcessor::savePreset(const juce::String &name)
     if (clean.isEmpty()) return -1;
     juce::XmlElement xml("JP8888PATCH");
     xml.setAttribute("name", clean);
-    xml.setAttribute("version", 1);
+    xml.setAttribute("version", JP_LAWS);
     for (int i = 0; i < P_INSTRUMENT; i++) xml.setAttribute(jp_param_info(i)->id, (double)value(i));
     auto folder = presetFolder();
     folder.createDirectory();
@@ -410,6 +411,7 @@ void JpProcessor::getStateInformation(juce::MemoryBlock &dest)
     auto state = apvts.copyState();
     midiLearn.save(state, *this);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
+    xml->setAttribute("laws", JP_LAWS);
     xml->setAttribute("program", program);
     xml->setAttribute("hostProgram", hostProgram);
     xml->setAttribute("patchName", patchName(program));
@@ -417,6 +419,22 @@ void JpProcessor::getStateInformation(juce::MemoryBlock &dest)
     xml->setAttribute("mpe", mpeOn.load());
     xml->setAttribute("uiPalette", uiPalette.load());
     copyXmlToBinary(*xml, dest);
+}
+
+/* a project saved up to 1.4: its knobs turned to where they do now what they did then */
+static void upgradeState(juce::ValueTree &state)
+{
+    std::vector<float> v((size_t)JP_NPARAM);
+    jp_preset_values(0, v.data());
+    for (int i = 0; i < JP_NPARAM; i++) {
+        auto c = state.getChildWithProperty("id", juce::String(jp_param_info(i)->id));
+        if (c.isValid()) v[(size_t)i] = juce::jlimit(0.0f, jp_param_max(i), (float)c.getProperty("value", v[(size_t)i]));
+    }
+    jp_upgrade_values(v.data());
+    for (int i = 0; i < JP_NPARAM; i++) {
+        auto c = state.getChildWithProperty("id", juce::String(jp_param_info(i)->id));
+        if (c.isValid()) c.setProperty("value", v[(size_t)i], nullptr);
+    }
 }
 
 void JpProcessor::setStateInformation(const void *data, int size)
@@ -436,6 +454,7 @@ void JpProcessor::setStateInformation(const void *data, int size)
     uiPalette.store(juce::jlimit(0, 1, xml->getIntAttribute("uiPalette", lastPalette())));
     auto mlState = juce::ValueTree::fromXml(*xml);
     midiLearn.load(mlState, *this);
+    if (xml->getIntAttribute("laws", 1) < JP_LAWS) upgradeState(mlState);
     apvts.replaceState(mlState);
     comparing = false;
     std::vector<float> v;

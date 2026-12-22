@@ -23,14 +23,14 @@ int jp_fx_init(jp_fx_t *f, float sr)
     memset(f, 0, sizeof *f);
     f->sr = sr;
     f->mdn = 1;
-    while (f->mdn < (int)(sr * 0.06f)) f->mdn <<= 1;
+    while (f->mdn < (int)(sr * 0.08f)) f->mdn <<= 1;
     f->dln = (int)(sr * 2.6f);
+    f->md = (float *)calloc((size_t)f->mdn, sizeof(float));
+    if (!f->md) return 0;
     for (int c = 0; c < 2; c++) {
-        f->md[c] = (float *)calloc((size_t)f->mdn, sizeof(float));
         f->dl[c] = (float *)calloc((size_t)f->dln, sizeof(float));
-        if (!f->md[c] || !f->dl[c]) { jp_fx_free(f); return 0; }
+        if (!f->dl[c]) { jp_fx_free(f); return 0; }
     }
-    f->tone_bass = f->tone_treble = -99.0f;
     f->last_type = -1;
     f->dtime = -1.0f;
     return 1;
@@ -38,72 +38,88 @@ int jp_fx_init(jp_fx_t *f, float sr)
 
 void jp_fx_free(jp_fx_t *f)
 {
-    for (int c = 0; c < 2; c++) { free(f->md[c]); free(f->dl[c]); f->md[c] = f->dl[c] = 0; }
+    for (int c = 0; c < 2; c++) { free(f->dl[c]); f->dl[c] = 0; }
+    free(f->md); f->md = 0;
 }
 
 void jp_fx_clear(jp_fx_t *f)
 {
+    if (f->md) memset(f->md, 0, sizeof(float) * (size_t)f->mdn);
     for (int c = 0; c < 2; c++) {
-        if (f->md[c]) memset(f->md[c], 0, sizeof(float) * (size_t)f->mdn);
         if (f->dl[c]) memset(f->dl[c], 0, sizeof(float) * (size_t)f->dln);
-        f->lo[c].z1 = f->lo[c].z2 = f->hi[c].z1 = f->hi[c].z2 = 0;
-        f->mfb[c] = f->mhp[c] = f->mlp[c] = f->apfb[c] = f->dlp[c] = f->dlpf[c] = 0;
-        memset(f->ap[c], 0, sizeof f->ap[c]);
+        f->mhp[c] = f->dlp[c] = f->dlpf[c] = 0;
     }
+    f->mfb = 0;
+    memset(f->tz, 0, sizeof f->tz);
 }
 
 /* ---------------------------------------------------------------------------------- the tone --- */
-static void shelf(jp_bq_t *q, float sr, float fc, float db, int high)
+/* first-order shelves, as broad as the original's: bass 0 at 445 Hz, treble at 951 Hz. A boosted knob moves one corner
+ * out, a cut knob the other. m: -1..1 */
+typedef struct { float g, b, a; } sh1_t;          /* y = g (x - b x1) + a y1 */
+static sh1_t shelf(float sr, float zero, float pole, int high)
 {
-    /* (RBJ's shelves, S = 1) */
-    float A = powf(10.0f, db / 40.0f), w = TWO_PI * fc / sr, cw = cosf(w), sw = sinf(w);
-    float al = sw / 2.0f * sqrtf(2.0f), sa = 2.0f * sqrtf(A) * al;
-    float b0, b1, b2, a0, a1, a2;
-    if (!high) {
-        b0 = A * ((A + 1) - (A - 1) * cw + sa); b1 = 2 * A * ((A - 1) - (A + 1) * cw); b2 = A * ((A + 1) - (A - 1) * cw - sa);
-        a0 = (A + 1) + (A - 1) * cw + sa; a1 = -2 * ((A - 1) + (A + 1) * cw); a2 = (A + 1) + (A - 1) * cw - sa;
-    } else {
-        b0 = A * ((A + 1) + (A - 1) * cw + sa); b1 = -2 * A * ((A - 1) + (A + 1) * cw); b2 = A * ((A + 1) + (A - 1) * cw - sa);
-        a0 = (A + 1) - (A - 1) * cw + sa; a1 = 2 * ((A - 1) - (A + 1) * cw); a2 = (A + 1) - (A - 1) * cw - sa;
-    }
-    q->b0 = b0 / a0; q->b1 = b1 / a0; q->b2 = b2 / a0; q->a1 = a1 / a0; q->a2 = a2 / a0;
+    float z = expf(-TWO_PI * zero / sr), p = expf(-TWO_PI * pole / sr);
+    sh1_t s; s.b = z; s.a = p;
+    s.g = high ? (1.0f - p) / (1.0f - z) : (1.0f + p) / (1.0f + z);     /* (unity at the far end) */
+    return s;
 }
-static inline float bq(jp_bq_t *q, float x)
+static void tone_run(jp_fx_t *f, const float *pv, float *l, float *r, int n)
 {
-    float y = q->b0 * x + q->z1;
-    q->z1 = q->b1 * x - q->a1 * y + q->z2;
-    q->z2 = q->b2 * x - q->a2 * y;
-    return y;
+    float b = jp_bip(pv[P_BASS]), t = jp_bip(pv[P_TREBLE]);
+    float *x[2] = { l, r };
+    for (int k = 0; k < 2; k++) {
+        float m = k ? t : b;
+        if (fabsf(m) < 0.004f) { memset(f->tz[k * 2], 0, sizeof f->tz[0] * 2); continue; }
+        sh1_t s;
+        if (!k) {
+            /* bass: the DC gain is zero / pole */
+            float g = m > 0 ? 1.0f / (1.0f - 0.95f * m) : 1.0f + 0.97f * m;
+            s = m > 0 ? shelf(f->sr, 445.0f, 445.0f / g, 0) : shelf(f->sr, 445.0f * g, 445.0f, 0);
+        } else {
+            /* treble: the gain up there is pole / zero */
+            float g = 1.0f + 4.5f * fabsf(m);
+            s = m > 0 ? shelf(f->sr, 951.0f, 951.0f * g, 1) : shelf(f->sr, 951.0f * g, 951.0f, 1);
+        }
+        for (int c = 0; c < 2; c++) {
+            float x1 = f->tz[k * 2][c], y1 = f->tz[k * 2 + 1][c], *q = x[c];
+            for (int i = 0; i < n; i++) { float in = q[i]; y1 = s.g * (in - s.b * x1) + s.a * y1; x1 = in; q[i] = y1; }
+            f->tz[k * 2][c] = x1; f->tz[k * 2 + 1][c] = fabsf(y1) < 1e-15f ? 0.0f : y1;
+        }
+    }
 }
 
 /* --------------------------------------------------------------------------------- multi-fx --- */
 static inline float tap(const float *b, int n, int w, float d)
 {
-    /* d samples back from the newest */
+    /* d samples back from the newest, through four points (a moving tap keeps its top) */
     float rp = (float)w - d;
-    while (rp < 0) rp += (float)n;
-    int a = (int)rp; float fr = rp - (float)a;
-    int a1 = (a + 1) & (n - 1);
-    a &= n - 1;
-    return b[a] + (b[a1] - b[a]) * fr;
+    if (rp < 0) rp += (float)n;
+    int a = (int)rp; float t = rp - (float)a;
+    float y0 = b[(a - 1) & (n - 1)], y1 = b[a & (n - 1)], y2 = b[(a + 1) & (n - 1)], y3 = b[(a + 2) & (n - 1)];
+    float c1 = 0.5f * (y2 - y0), c2 = y0 - 2.5f * y1 + 2.0f * y2 - 0.5f * y3, c3 = 0.5f * (y3 - y0) + 1.5f * (y1 - y2);
+    return ((c3 * t + c2) * t + c1) * t + y1;
 }
 
-typedef struct { float rate, depth_ms, base_ms, fb, hp; int voices; } chorus_t;
-static const chorus_t CHO[4] = {
-    { 0.32f, 5.5f, 9.0f, 0.0f, 0, 3 },     /* slow */
-    { 0.85f, 4.0f, 8.0f, 0.0f, 0, 3 },     /* mid */
-    { 3.2f, 1.6f, 6.0f, 0.0f, 0, 3 },      /* fast */
-    { 0.5f, 3.0f, 12.0f, 0.0f, 1, 2 },     /* clear */
-};
-typedef struct { float rate, lo_ms, hi_ms, fb; } flanger_t;
-static const flanger_t FLA[3] = { { 0.14f, 0.6f, 4.5f, 0.55f }, { 0.22f, 0.4f, 6.0f, 0.86f }, { 1.4f, 0.5f, 3.0f, 0.6f } };
-typedef struct { float rate, lo, hi, fb; int stages; } phaser_t;
-static const phaser_t PHA[5] = {
-    { 0.18f, 180.0f, 3200.0f, 0.55f, 8 },   /* deep phasing */
-    { 0.10f, 120.0f, 6000.0f, 0.82f, 12 },  /* jet phasing */
-    { 3.8f, 300.0f, 2600.0f, 0.65f, 6 },    /* twisting */
-    { 0.0f, 640.0f, 640.0f, 0.6f, 8 },      /* freeze phase 1 */
-    { 0.0f, 2100.0f, 2100.0f, 0.7f, 10 },   /* freeze phase 2 */
+/* All chorus, flanger and phase types are one structure: the mono sum goes into a line and is read at centre - d and
+ * centre + d; the difference of the two, without its bass, is added on the left and taken away on the right - so the
+ * width costs nothing in mono. The flangers and phasers also hear the line at twice the centre. d swings with a
+ * triangle (or a sine): the pitch of the two moves apart in even steps, the shimmer of the JP's SUPER CHORUS. */
+enum { SW_TRI, SW_SIN, SW_UP, SW_STAND };
+typedef struct { float c, d; int swing; float rate, g, g3, fb, hp; int poles; } pair_t;
+static const pair_t PAIR[] = {
+    { 21.80f, 7.90f, SW_TRI, 0.07f, 0.790f, 0.0f, 0.0f, 70.0f, 2 },          /* super chorus slow */
+    { 7.15f, 1.31f, SW_TRI, 0.42f, 0.793f, 0.0f, 0.0f, 70.0f, 2 },           /* mid */
+    { 14.79f, 0.20f, SW_SIN, 4.04f, 0.745f, 0.0f, 0.0f, 400.0f, 1 },         /* fast */
+    { 21.90f, 4.40f, SW_TRI, 0.14f, 0.872f, 0.0f, 0.0f, 1100.0f, 1 },        /* clear */
+    { 2.03f, 0.58f, SW_TRI, 0.315f, 1.163f, 0.823f, 0.0f, 1100.0f, 1 },      /* flanger slow */
+    { 2.01f, 1.28f, SW_TRI, 0.357f, 1.037f, 0.923f, 0.0f, 100.0f, 1 },       /* deep */
+    { 1.80f, 0.25f, SW_SIN, 1.68f, 0.920f, 0.807f, 0.0f, 560.0f, 2 },        /* fast */
+    { 0.30f, 0.105f, SW_UP, 0.18f, 1.144f, 0.0f, 0.35f, 1000.0f, 1 },        /* deep phasing */
+    { 9.81f, 8.10f, SW_TRI, 0.08f, 0.897f, -0.801f, 0.0f, 400.0f, 1 },       /* jet phasing */
+    { 17.66f, 0.24f, SW_TRI, 0.167f, 0.834f, -0.834f, 0.0f, 560.0f, 1 },     /* twisting */
+    { 12.135f, 0.485f, SW_STAND, 0.0f, 0.755f, 0.0f, 0.0f, 1500.0f, 1 },     /* freeze phase 1 */
+    { 35.34f, 0.49f, SW_STAND, 0.0f, 0.718f, 0.0f, 0.0f, 1500.0f, 1 },       /* freeze phase 2 */
 };
 
 static void mfx_run(jp_fx_t *f, const float *pv, float *l, float *r, int n)
@@ -111,90 +127,38 @@ static void mfx_run(jp_fx_t *f, const float *pv, float *l, float *r, int n)
     const int type = (int)lrintf(pv[P_MFX_TYPE]);
     const float level = pv[P_MFX_LEVEL];
     const float sr = f->sr;
-    if (type != f->last_type) {
-        /* (another effect: its memory clean) */
-        for (int c = 0; c < 2; c++) { memset(f->ap[c], 0, sizeof f->ap[c]); f->apfb[c] = f->mfb[c] = 0; }
-        f->last_type = type;
-    }
+    if (type != f->last_type) { f->mfb = f->mhp[0] = f->mhp[1] = 0; f->last_type = type; }   /* (another effect starts clean) */
     const float mix_to = level;
-    if (mix_to <= 0.0001f && f->mix_s <= 0.0001f) { f->mix_s = 0; return; }
+    if (mix_to <= 0.0001f && f->mix_s <= 0.0001f) {
+        /* (silent: the line goes on, so an effect turned up starts with sound in it) */
+        for (int i = 0; i < n; i++) { f->md[f->mdw] = 0.5f * (l[i] + r[i]); f->mdw = (f->mdw + 1) & (f->mdn - 1); }
+        f->mix_s = 0;
+        return;
+    }
     const float sm = 1.0f - expf(-1.0f / (0.02f * sr));
     float *x[2] = { l, r };
-    if (type <= MFX_CHO_CLEAR) {
-        const chorus_t *c = &CHO[type];
-        const float inc = c->rate / sr;
-        const float hpc = 1.0f - expf(-TWO_PI * 300.0f / sr);
-        for (int i = 0; i < n; i++) {
-            f->mix_s += sm * (mix_to - f->mix_s);
-            float in[2] = { l[i], r[i] };
-            for (int ch = 0; ch < 2; ch++) f->md[ch][f->mdw] = in[ch];
-            float out[2] = { 0, 0 };
-            for (int ch = 0; ch < 2; ch++) {
-                for (int v = 0; v < c->voices; v++) {
-                    float ph = f->mph + (float)v / (float)c->voices + (ch ? 0.25f : 0.0f);
-                    float m = sinf(TWO_PI * ph);
-                    float d = (c->base_ms + c->depth_ms * 0.5f * (1.0f + m)) * 0.001f * sr;
-                    out[ch] += tap(f->md[ch], f->mdn, f->mdw, d);
-                }
-                out[ch] /= (float)c->voices * 0.8f;
-                if (c->hp) { f->mhp[ch] += hpc * (out[ch] - f->mhp[ch]); out[ch] -= f->mhp[ch]; }
-            }
-            f->mdw = (f->mdw + 1) & (f->mdn - 1);
-            f->mph += inc; if (f->mph >= 1.0f) f->mph -= 1.0f;
-            float w = f->mix_s;
-            /* (the super chorus: wide - each side hears a little of the other's voices, inverted) */
-            l[i] = in[0] * (1.0f - 0.35f * w) + w * (out[0] - 0.3f * out[1]);
-            r[i] = in[1] * (1.0f - 0.35f * w) + w * (out[1] - 0.3f * out[0]);
-        }
-        return;
-    }
-    if (type <= MFX_FL_FAST) {
-        const flanger_t *fl = &FLA[type - MFX_FL_SLOW];
-        const float inc = fl->rate / sr;
-        for (int i = 0; i < n; i++) {
-            f->mix_s += sm * (mix_to - f->mix_s);
-            float m = 0.5f - 0.5f * cosf(TWO_PI * f->mph);
-            float out[2];
-            for (int ch = 0; ch < 2; ch++) {
-                float mm = ch ? 0.5f - 0.5f * cosf(TWO_PI * (f->mph + 0.08f)) : m;
-                float d = (fl->lo_ms + (fl->hi_ms - fl->lo_ms) * mm * mm) * 0.001f * sr;
-                float y = tap(f->md[ch], f->mdn, f->mdw, d);
-                f->md[ch][f->mdw] = x[ch][i] + tanh_s(y * fl->fb);
-                out[ch] = y;
-            }
-            f->mdw = (f->mdw + 1) & (f->mdn - 1);
-            f->mph += inc; if (f->mph >= 1.0f) f->mph -= 1.0f;
-            float w = f->mix_s * 0.6f;
-            l[i] = l[i] * (1.0f - w) + out[0] * w;
-            r[i] = r[i] * (1.0f - w) + out[1] * w;
-        }
-        return;
-    }
     if (type <= MFX_FREEZE2) {
-        const phaser_t *p = &PHA[type - MFX_PH_DEEP];
-        const float inc = p->rate / sr;
+        const pair_t *p = &PAIR[type];
+        const float inc = p->rate / sr, c = p->c * 0.001f * sr, dm = p->d * 0.001f * sr, hk = 1.0f - expf(-TWO_PI * p->hp / sr);
         for (int i = 0; i < n; i++) {
             f->mix_s += sm * (mix_to - f->mix_s);
-            float out[2];
-            for (int ch = 0; ch < 2; ch++) {
-                float m = p->rate > 0 ? 0.5f - 0.5f * cosf(TWO_PI * (f->mph + (ch ? 0.12f : 0.0f))) : 0.5f;
-                float fc = p->lo * powf(p->hi / p->lo, m);
-                float t = tanf(PI_F * clampf(fc, 20.0f, sr * 0.45f) / sr);
-                float a = (t - 1.0f) / (t + 1.0f);
-                float y = x[ch][i] + tanh_s(f->apfb[ch] * p->fb);
-                for (int s = 0; s < p->stages; s++) {
-                    float z = f->ap[ch][s];
-                    float o = a * y + z;
-                    f->ap[ch][s] = y - a * o;
-                    y = o;
-                }
-                f->apfb[ch] = y;
-                out[ch] = y;
+            float ph = f->mph, d;
+            switch (p->swing) {
+            case SW_TRI: d = dm * (4.0f * fabsf(ph - 0.5f) - 1.0f); break;
+            case SW_SIN: d = dm * sinf(TWO_PI * ph); break;
+            case SW_UP: d = dm * (1.0f - 2.0f * fabsf(ph - 0.5f)); break;
+            default: d = dm; break;
             }
+            f->md[f->mdw] = 0.5f * (l[i] + r[i]) + p->fb * f->mfb;
+            float w = p->g * (tap(f->md, f->mdn, f->mdw, fmaxf(c - d, 2.0f)) - tap(f->md, f->mdn, f->mdw, c + d));
+            if (p->g3 != 0.0f) w += p->g3 * tap(f->md, f->mdn, f->mdw, 2.0f * c);
+            f->mfb = tanh_s(w);
+            for (int k = 0; k < p->poles; k++) { f->mhp[k] += hk * (w - f->mhp[k]); w -= f->mhp[k]; }
+            f->mdw = (f->mdw + 1) & (f->mdn - 1);
             f->mph += inc; if (f->mph >= 1.0f) f->mph -= 1.0f;
-            float w = f->mix_s * 0.5f;
-            l[i] = l[i] * (1.0f - w) + out[0] * w;
-            r[i] = r[i] * (1.0f - w) + out[1] * w;
+            w *= f->mix_s * f->mix_s;
+            l[i] += w;
+            r[i] -= w;
         }
         return;
     }
@@ -243,7 +207,9 @@ static void delay_run(jp_fx_t *f, const float *pv, float bpm, float *l, float *r
         f->dtime += ts * (target - f->dtime);
         float rp = (float)f->dlw - f->dtime;
         while (rp < 0) rp += (float)f->dln;
-        int a = (int)rp; float fr = rp - (float)a; int a1 = (a + 1) % f->dln;
+        int a = (int)rp; float fr = rp - (float)a;
+        if (a >= f->dln) a = 0;            /* (just under 0 rounds up to the whole line) */
+        int a1 = (a + 1) % f->dln;
         float yl = f->dl[0][a] + (f->dl[0][a1] - f->dl[0][a]) * fr;
         float yr = f->dl[1][a] + (f->dl[1][a1] - f->dl[1][a]) * fr;
         f->dlpf[0] += dc * (yl - f->dlpf[0]);
@@ -271,12 +237,7 @@ static void delay_run(jp_fx_t *f, const float *pv, float bpm, float *l, float *r
 
 void jp_fx_run(jp_fx_t *f, const float *pv, float bpm, float *l, float *r, int n)
 {
-    /* tone */
-    float b = jp_bip(pv[P_BASS]) * 12.0f, t = jp_bip(pv[P_TREBLE]) * 12.0f;
-    if (b != f->tone_bass) { for (int c = 0; c < 2; c++) shelf(&f->lo[c], f->sr, 180.0f, b, 0); f->tone_bass = b; }
-    if (t != f->tone_treble) { for (int c = 0; c < 2; c++) shelf(&f->hi[c], f->sr, 4500.0f, t, 1); f->tone_treble = t; }
-    if (b != 0.0f) for (int i = 0; i < n; i++) { l[i] = bq(&f->lo[0], l[i]); r[i] = bq(&f->lo[1], r[i]); }
-    if (t != 0.0f) for (int i = 0; i < n; i++) { l[i] = bq(&f->hi[0], l[i]); r[i] = bq(&f->hi[1], r[i]); }
+    tone_run(f, pv, l, r, n);
     mfx_run(f, pv, l, r, n);
     delay_run(f, pv, bpm, l, r, n);
 }

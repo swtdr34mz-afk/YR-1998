@@ -24,6 +24,28 @@ int main()
         check(std::abs(JpProcessor::lastScale() - 0.5f) < 0.01f, "closed: the size remembered for the next instance");
         proc.getStateInformation(state);
     }
+    {   /* a project from 1.4 (no "laws"): its knobs turned to the new laws, once; a new one comes back as it was */
+        JpProcessor one, two, three;
+        one.param(P_A_A)->setValueNotifyingHost(0.5f);
+        one.param(P_L1_RATE)->setValueNotifyingHost(0.4f);
+        juce::MemoryBlock now, old;
+        one.getStateInformation(now);
+        two.setStateInformation(now.getData(), (int)now.getSize());
+        check(std::abs(two.value(P_A_A) - 0.5f) < 1e-3f && std::abs(two.value(P_L1_RATE) - 0.4f) < 1e-3f, "a new project: the knobs as saved");
+        auto xml = juce::AudioProcessor::getXmlFromBinary(now.getData(), (int)now.getSize());
+        xml->removeAttribute("laws");
+        juce::AudioProcessor::copyXmlToBinary(*xml, old);
+        two.setStateInformation(old.getData(), (int)old.getSize());
+        std::vector<float> want((size_t)JP_NPARAM);
+        for (int i = 0; i < JP_NPARAM; i++) want[(size_t)i] = one.value(i);
+        jp_upgrade_values(want.data());
+        bool same = true;
+        for (int i = 0; i < JP_NPARAM; i++) same = same && std::abs(two.value(i) - want[(size_t)i]) < 2e-3f;
+        check(same && std::abs(two.value(P_A_A) - 0.5f) > 0.05f, "a project from 1.4: the knobs moved to the new laws");
+        two.getStateInformation(now);
+        three.setStateInformation(now.getData(), (int)now.getSize());
+        check(std::abs(three.value(P_A_A) - two.value(P_A_A)) < 1e-3f, "saved again: moved only once");
+    }
     {
         JpProcessor proc;
         proc.setStateInformation(state.getData(), (int)state.getSize());

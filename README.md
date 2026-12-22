@@ -80,8 +80,11 @@ JUCE 8 comes from GitHub (or `-DJP_JUCE_DIR=/path/to/JUCE`). The engine (`dsp/`)
 
     cd tests && mkdir -p out && cc -O2 -o demo demo.c ../dsp/[a-z]*.c -lm && ./demo
 
-The factory patches are written in `tools/make_presets.py` (`python3 tools/make_presets.py > dsp/presets.c`;
-`tools/calibrate.sh` evens out their levels). `tools/render` draws the panel without a DAW and checks it
+The factory (Init Patch, three SIGNATURE sounds) stands at the end of `dsp/presets.c`; the old bank above it was made by
+`tools/make_presets.py` and goes through `jp_upgrade_values`. `tools/render` draws the panel without a DAW and checks it
 (`jp_ui_test`: nothing on the panel in another's way).
+
+The knobs' curves (`dsp/jp_law.h`) follow measurements others have published: the JT-8000 / JT-80x0 project by Kris Bishop
+([M-vance](https://github.com/bk40-home/M-vance)) and Adam Szabo's "How to Emulate the Super Saw". Only their measured figures are used; the code is our own.
 
 JP-8080 is a trademark of Roland Corporation; YR-1998 is an independent instrument, unofficial and not affiliated with Roland.
