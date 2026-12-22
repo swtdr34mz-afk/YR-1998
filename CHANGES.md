@@ -7,7 +7,9 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
-- [major] The whole sound engine rebuilt after published measurements of the original JP-8000/8080 firmware: oscillators, filter, envelopes, LFOs and effects now follow its curves
+
+## 2.0
+- The whole sound engine rebuilt after published measurements of the original JP-8000/8080 firmware: oscillators, filter, envelopes, LFOs and effects now follow its curves
 - SUPER SAW: seven raw saws at twice the sample rate, no more distortion in front of the filter - open, wide and clean, also up high
 - Filter: a real resonance (24 dB is now two resonant stages), cutoff from 13 Hz to 21 kHz, the full 10 octaves of envelope depth
 - Envelopes with the original's curves and times: snappier in the middle, up to 24 seconds of attack at the top
