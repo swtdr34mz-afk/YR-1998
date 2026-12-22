@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../common/swtd_delay.h"
 
 #define TWO_PI 6.28318530718f
 #define PI_F 3.14159265359f
@@ -32,7 +33,7 @@ int jp_fx_init(jp_fx_t *f, float sr)
         if (!f->dl[c]) { jp_fx_free(f); return 0; }
     }
     f->last_type = -1;
-    f->dtime = -1.0f;
+    f->dtime = -1.0f; f->ddip = 1.0f;
     return 1;
 }
 
@@ -204,14 +205,14 @@ static void delay_run(jp_fx_t *f, const float *pv, float bpm, float *l, float *r
     const int pan = type <= DT_PAN_LONG;
     for (int i = 0; i < n; i++) {
         f->dmix_s += sm * (level - f->dmix_s);
-        f->dtime += ts * (target - f->dtime);
+        const float dgain = swtd_dl_move(&f->dtime, &f->ddip, target, ts, 1.0f, sr);   /* (a jump dips and is there: no chirp, no bent echo) */
         float rp = (float)f->dlw - f->dtime;
         while (rp < 0) rp += (float)f->dln;
         int a = (int)rp; float fr = rp - (float)a;
         if (a >= f->dln) a = 0;            /* (just under 0 rounds up to the whole line) */
         int a1 = (a + 1) % f->dln;
-        float yl = f->dl[0][a] + (f->dl[0][a1] - f->dl[0][a]) * fr;
-        float yr = f->dl[1][a] + (f->dl[1][a1] - f->dl[1][a]) * fr;
+        float yl = dgain * (f->dl[0][a] + (f->dl[0][a1] - f->dl[0][a]) * fr);
+        float yr = dgain * (f->dl[1][a] + (f->dl[1][a1] - f->dl[1][a]) * fr);
         f->dlpf[0] += dc * (yl - f->dlpf[0]);
         f->dlpf[1] += dc * (yr - f->dlpf[1]);
         float in = (l[i] + r[i]) * 0.5f;

@@ -66,6 +66,9 @@ def main():
         shutil.copy2(os.path.join(HERE, "plugin", "src", f), os.path.join(src, f))
     for f, to in ENGINE.items():
         shutil.copy2(os.path.join(ROOT, f), os.path.join(src, to))
+    shared = os.path.join(proj, "common")   # (dsp/ takes its echo from the submodule common/)
+    os.makedirs(shared, exist_ok=True)
+    shutil.copy2(os.path.join(ROOT, "common", "swtd_delay.h"), os.path.join(shared, "swtd_delay.h"))
     skins = os.path.join(proj, "skins")  # (the SDK copies a project's skins/ as they are, as "Plugin Skins")
     if os.path.isdir(skins):
         shutil.rmtree(skins)

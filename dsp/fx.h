@@ -16,7 +16,7 @@ typedef struct {
     int last_type;
     /* delay */
     float *dl[2]; int dln, dlw;
-    float dtime, dlpf[2], dmix_s;
+    float dtime, ddip, dlpf[2], dmix_s;
 } jp_fx_t;
 
 int jp_fx_init(jp_fx_t *f, float sr);              /* 0: no memory */
