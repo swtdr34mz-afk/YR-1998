@@ -5,7 +5,7 @@
   `src/Parts.cpp`. Regler: 4 Varianten x 4 Rillenstellungen, Zeiger im Code. Staub und Haare: `jp_parts::dust`.
 - Panel 2720 x 1560, Raster in `PanelView::build` (Fader ueberall 100 auseinander, Reglerreihen auf gemeinsamen Hoehen).
 - STUDIO VIEW (`src/StudioView.cpp`, nach dem Vorbild von DR34MLESS) ersetzt die Fader-Seite; Zustand weiter in `uiPalette` (1 = STUDIO).
-- Offen: MPC-Seiten haben die neue Farbe, aber noch die alten gezeichneten Bauteile; Homepage-/Manual-Bilder nach dem Release tauschen.
+- MPC-Seiten nutzen dieselben 3D-Teile (`src/Parts.cpp`, `res/parts`). Nach dem Release: Homepage-/Manual-Bilder tauschen.
 
 ## Klang-Umbau (22.12.2026)
 - Regler-Gesetze in `dsp/jp_law.h` (Messwerte der Original-Firmware aus JT-80x0/M-vance und Szabo; nur Fakten, kein GPL-Code

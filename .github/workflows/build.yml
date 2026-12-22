@@ -94,9 +94,9 @@ jobs:
           r=build-render/jp_render_artefacts/Release/jp_render
           $r shots/panel.png 1 1.0 panel
           $r shots/panel-2x.png 1 2.0 panel
-          $r shots/panel-faders.png 1 1.0 faders
+          $r shots/studio.png 1 1.0 studio
           $r shots/zoom-filter.png 1 1.0 panel FILTER
-          # the window's size kept; the zoom, the fader page, VALUE, COMPARE; nothing on the panel in another's way
+          # the window's size kept; the zoom, the studio view, VALUE, COMPARE; nothing on the panel in another's way
           xvfb-run -a build-render/jp_ui_test_artefacts/Release/jp_ui_test || build-render/jp_ui_test_artefacts/Release/jp_ui_test
       - uses: actions/upload-artifact@v4
         with:

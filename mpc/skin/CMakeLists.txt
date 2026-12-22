@@ -1,4 +1,4 @@
-# YR-1998's MPC skin renderer: the VST3's own art (src/Art.cpp, src/Theme.h), each MPC page drawn at the MPC's screen size and
+# YR-1998's MPC skin renderer: the VST3's own art (src/Art.cpp, src/Parts.cpp with res/parts, src/Theme.h), each MPC page drawn at the MPC's screen size and
 # every control cut out at every value, with a manifest for make_skin.py.
 #   cmake -S mpc/skin -B build-skin -DYR_JUCE_DIR=/path/to/JUCE && cmake --build build-skin
 #   build-skin/yr1998_skin_render_artefacts/Release/yr1998_skin_render mpc/build/skin-render
@@ -24,11 +24,12 @@ endif()
 
 set(R ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 juce_add_console_app(yr1998_skin_render PRODUCT_NAME "yr1998_skin_render")
-juce_add_binary_data(YrSkinData SOURCES
+file(GLOB JP_PARTS CONFIGURE_DEPENDS ${R}/res/parts/*.png)   # (tools/parts/render_parts.py)
+juce_add_binary_data(YrSkinData SOURCES ${JP_PARTS}
     ${R}/fonts/Poppins-Medium.ttf
     ${R}/fonts/Poppins-Bold.ttf
     ${R}/res/swtdr34mz-tag.png)
-target_sources(yr1998_skin_render PRIVATE render_skin.cpp ${R}/src/Art.cpp ${R}/dsp/params.c ${R}/dsp/presets.c ${R}/dsp/jp.c ${R}/dsp/fx.c)
+target_sources(yr1998_skin_render PRIVATE render_skin.cpp ${R}/src/Art.cpp ${R}/src/Parts.cpp ${R}/dsp/params.c ${R}/dsp/presets.c ${R}/dsp/jp.c ${R}/dsp/fx.c)
 target_include_directories(yr1998_skin_render PRIVATE ${R}/dsp ${R}/src)
 target_compile_definitions(yr1998_skin_render PRIVATE
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_REPORT_APP_USAGE=0
