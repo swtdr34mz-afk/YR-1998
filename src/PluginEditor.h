@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (JP8888) */
-/* JP8888's face: a rack front laid out as the JP-8080's (2400 x 1330 units, scaled to the window) - the sections as
+/* JP8888's face: a rack front laid out as the JP-8080's (2720 x 1560 units, scaled to the window) - the sections as
  * dark boxes on the lacquered body, in the colours of src/Theme.h. Four rows: the name and the EFFECTS; LFO 1, OSC 1,
  * OSC 2, FILTER (cutoff and resonance on faders), AMP; MODULATION (LFO 2), PORTAMENTO, OSC COMMON and the three
  * envelopes on faders; CONTROL, VOLUME, the PATCH section (the display, VALUE, the patch keys) and the ARPEGGIATOR.
@@ -94,7 +94,7 @@ public:
     void mouseDrag(const juce::MouseEvent &) override;
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &) override;
     bool hitTest(int x, int y) override { return getLocalBounds().getCentre().getDistanceFrom({ x, y }) < (int)(diameter * 0.5f) + 8; }
-    float angle = 0.4f;
+    int clicks = 1;                          /* (twelve pictures a turn) */
 private:
     Shell &shell;
     float diameter, acc = 0, lastY = 0;
@@ -130,8 +130,8 @@ public:
     void mouseDown(const juce::MouseEvent &) override;
     juce::StringArray names;
     float rowH;
-    static constexpr float PAD = 14.0f;      /* (room round the rows for the LEDs' glow) */
-    static constexpr float PRINT = 20.5f;    /* (the names: readable on a 1080p screen too) */
+    static constexpr float PAD = 16.0f;      /* (room round the rows for the LEDs' glow) */
+    static constexpr float PRINT = 22.5f;    /* (the names: readable on a 1080p screen too) */
 };
 
 /* the display: two lines of twenty characters, a VFD */
@@ -152,7 +152,7 @@ private:
 class PanelView : public juce::Component
 {
 public:
-    static juce::Rectangle<float> phoneArea() { return { 1952.0f, 1286.0f, 116.0f, 28.0f }; }   /* PHONE, on the line along the bottom (the ? beside it) */
+    static juce::Rectangle<float> phoneArea() { return { 2268.0f, 1502.0f, 116.0f, 28.0f }; }   /* PHONE, on the line along the bottom (the ? beside it) */
     std::unique_ptr<juce::Component> phone;   /* PHONE: the phone remote's QR code */
     explicit PanelView(Shell &s);
     ~PanelView() override;
@@ -172,7 +172,7 @@ public:
     std::vector<Control *> controls;
     std::vector<Button *> buttons;
     szoom::Sharp sharp;
-    static constexpr float W = 2400.0f, H = 1330.0f;
+    static constexpr float W = 2720.0f, H = 1560.0f;
 private:
     Shell &shell;
     std::vector<std::unique_ptr<juce::Component>> owned;
@@ -199,7 +199,7 @@ private:
     void place(juce::Component *c, juce::Rectangle<int> r) { c->setBounds(r); }
     Knob *knob(std::function<int()> t, const juce::String &label, float x, float y, float d, bool centreDot = false, int steps = 0);
     Button *button(const juce::String &name, float x, float y, const juce::String &label, std::function<void()> press,
-                   std::function<float()> lit, float labelSize = 21.0f);
+                   std::function<float()> lit, float labelSize = 22.5f);
     LedList *leds(int p, juce::StringArray names, float x, float y, float w, float row);
     class PFader *fader(int p, const juce::String &label, float x, float y, float h);
     void group(const juce::String &name, float x0, float x1, float y);
@@ -224,8 +224,19 @@ public:
     void mouseUp(const juce::MouseEvent &) override;
     void mouseDoubleClick(const juce::MouseEvent &) override;
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &) override;
-    juce::Rectangle<float> track() const { return { (float)getWidth() * 0.5f - 2.5f, 16.0f, 5.0f, (float)getHeight() - 32.0f }; }
-    bool bare = false;                       /* (its cap lost long ago: the bare metal stem) */
+    juce::Rectangle<float> track() const { return { (float)getWidth() * 0.5f - 2.5f, PADY * capScale, 5.0f, (float)getHeight() - 2.0f * PADY * capScale }; }
+    /* the cap's way: from top, h long, its middle at x (the component is larger: the cap's shadow ends inside it) */
+    juce::Rectangle<int> boundsFor(float x, float top, float h) const
+    {
+        const float w = PADX * capScale, p = PADY * capScale;
+        return { (int)std::lround(x - w), (int)std::lround(top - p), (int)std::lround(2.0f * w), (int)std::lround(h + 2.0f * p) };
+    }
+    static constexpr float PADX = 54.0f, PADY = 46.0f;
+    bool hitTest(int x, int y) override
+    {
+        auto t = track();
+        return std::abs((float)x - t.getCentreX()) <= 28.0f * capScale && (float)y >= t.getY() - 18.0f * capScale && (float)y <= t.getBottom() + 18.0f * capScale;
+    }
     float capScale = 1.0f;                   /* (the panel's faders: the JP's big caps) */
 private:
     float startV = 0;
@@ -238,7 +249,7 @@ public:
     void paint(juce::Graphics &) override;
     void mouseDown(const juce::MouseEvent &) override;
     juce::StringArray names;
-    static constexpr float ROW = 21.0f, PAD = 4.0f;   /* (PAD: room for the glow above and below) */
+    static constexpr float ROW = 28.0f, PAD = 4.0f;   /* (PAD: room for the glow above and below) */
 };
 
 class PSelect : public Control

@@ -1,5 +1,11 @@
 # HANDOFF
 
+## Facelift (22.12.2026, PR 58)
+- Bauteile sind 3D-Renderbilder: `tools/parts/render_parts.py` (Blender, `pip install bpy`, ca. 15 min) -> `res/parts/*.png`, gezeichnet in
+  `src/Parts.cpp`. Regler: 4 Varianten x 4 Rillenstellungen, Zeiger im Code. Staub und Haare: `jp_parts::dust`.
+- Panel 2720 x 1560, Raster in `PanelView::build` (Fader ueberall 100 auseinander, Reglerreihen auf gemeinsamen Hoehen).
+- Offen: MPC-Seiten haben die neue Farbe, aber noch die alten gezeichneten Bauteile; Homepage-/Manual-Bilder nach dem Release tauschen.
+
 ## Klang-Umbau (22.12.2026)
 - Regler-Gesetze in `dsp/jp_law.h` (Messwerte der Original-Firmware aus JT-80x0/M-vance und Szabo; nur Fakten, kein GPL-Code
   und keine Tabellen übernehmen). Stimmen laufen 2-fach (`JP_OS`), Halbband-Filter in `jp.c`; MULTI-FX = ein Paar-Prinzip in `fx.c`.

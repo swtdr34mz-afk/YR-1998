@@ -9,6 +9,7 @@
 #include "PatchFolderIO.h"
 #include "BinaryData.h"
 #include "Art.h"
+#include "Parts.h"
 #include "Theme.h"
 #include <cmath>
 
@@ -61,7 +62,7 @@ Fonts &Fonts::get()
     return *fonts;
 }
 void Fonts::release() { delete fonts; fonts = nullptr; }
-UiResources::~UiResources() { Fonts::release(); jp_art::releaseCaches(); releasePanelImages(); }
+UiResources::~UiResources() { Fonts::release(); jp_art::releaseCaches(); jp_parts::releaseCaches(); releasePanelImages(); }
 /* (large, clear print from the start - the Prophet-5 plugin's readability as the measure) */
 juce::Font Fonts::print(float h) const { return juce::Font(juce::FontOptions(label).withHeight(h * 1.15f)).withExtraKerningFactor(0.02f); }
 juce::Font Fonts::heading(float h) const { return juce::Font(juce::FontOptions(title).withHeight(h)).withExtraKerningFactor(0.04f); }
@@ -127,21 +128,10 @@ Knob::Knob(Shell &s, std::function<int()> t, juce::String l, float d)
 
 void Knob::paint(juce::Graphics &g)
 {
-    float sc = physScale(g);
-    auto img = jp_art::jpKnob(diameter, seed, sc);
-    float size = diameter + 30.0f;
-    float ox = ((float)getWidth() - size) * 0.5f, oy = ((float)getHeight() - size) * 0.5f;
-    g.drawImage(img, juce::Rectangle<float>(ox, oy, size, size));
-    /* the pointer, as on the JP: white on the skirt's top, black on the cap (a little worn on some) */
-    float c = (float)getWidth() * 0.5f, cy = (float)getHeight() * 0.5f, R = diameter * 0.5f, Rc = R * 0.62f;
-    float a = (-0.75f + 1.5f * norm()) * PI;
-    float sx = std::sin(a), syy = -std::cos(a);
-    g.setColour(Colour(0xff151618));
-    g.drawLine(c + sx * Rc * 0.18f, cy + syy * Rc * 0.18f, c + sx * Rc * 0.9f, cy + syy * Rc * 0.9f, 2.6f);
-    g.setColour(Colour(0x60000000));
-    g.drawLine(c + sx * R * 0.66f + 0.5f, cy + syy * R * 0.66f + 0.7f, c + sx * R * 0.97f + 0.5f, cy + syy * R * 0.97f + 0.7f, 3.4f);
-    g.setColour(Colour(0xfff2f1ec).withAlpha((seed % 5u) == 0 ? 0.8f : 0.97f));
-    g.drawLine(c + sx * R * 0.66f, cy + syy * R * 0.66f, c + sx * R * 0.97f, cy + syy * R * 0.97f, 2.8f);
+    /* (each its own cap and wear, by its place; each sits a hair differently: a degree off its scale, as set screws do) */
+    const juce::uint32 seed = this->seed ^ ((juce::uint32)getX() * 73856093u + (juce::uint32)getY() * 19349663u);
+    const float off = ((float)(seed % 9u) - 4.0f) * 0.006f;
+    jp_parts::knob(g, getLocalBounds().toFloat().getCentre(), diameter, seed, (-0.75f + 1.5f * norm()) * PI + off);
 }
 void Knob::mouseDown(const juce::MouseEvent &e)
 {
@@ -169,22 +159,10 @@ void Knob::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetail
 }
 
 /* ---------------------------------------------------------------------------- the VALUE dial --- */
-void DataKnob::paint(juce::Graphics &g)
-{
-    float sc = physScale(g);
-    auto img = jp_art::jpKnob(diameter, 0xDA7Au, sc);
-    float size = diameter + 30.0f;
-    float ox = ((float)getWidth() - size) * 0.5f, oy = ((float)getHeight() - size) * 0.5f;
-    g.drawImage(img, juce::Rectangle<float>(ox, oy, size, size));
-    float c = (float)getWidth() * 0.5f, cy = (float)getHeight() * 0.5f, R = diameter * 0.5f;
-    /* (an encoder: a finger dimple in the cap, not a pointer) */
-    float dx = std::sin(angle) * R * 0.38f, dy = -std::cos(angle) * R * 0.38f;
-    g.setColour(Colour(0x70000000)); g.fillEllipse(c + dx - 6.0f, cy + dy - 6.0f, 12.0f, 12.0f);
-    g.setColour(Colour(0x50ffffff)); g.drawEllipse(c + dx - 6.0f, cy + dy - 5.2f, 12.0f, 12.0f, 0.8f);
-}
+void DataKnob::paint(juce::Graphics &g) { jp_parts::dial(g, getLocalBounds().toFloat().getCentre(), diameter, clicks); }
 void DataKnob::step(int d, bool fine)
 {
-    angle += (float)d * 0.22f;
+    clicks += d > 0 ? 1 : -1;
     repaint();
     shell.valueStep(d, fine);
 }
@@ -205,8 +183,8 @@ void Button::paint(juce::Graphics &g)
     auto c = getLocalBounds().toFloat().getCentre();
     float l = lit ? lit() : 0.0f;
     shown = l;
-    jp_art::jpKey(g, { c.x - KW * 0.5f, c.y + KEY_DY - KH * 0.5f, KW, KH }, down, seed, jp_theme::KEY_TOP, jp_theme::KEY_BOTTOM);
-    jp_art::led(g, { c.x, c.y + LED_DY }, 5.5f, jp_theme::LED, l);
+    jp_parts::key(g, { c.x, c.y + KEY_DY }, seed, down);
+    jp_parts::led(g, { c.x, c.y + LED_DY }, 5.6f, l, 22.0f);
 }
 bool Button::refresh()
 {
@@ -235,8 +213,8 @@ void LedList::paint(juce::Graphics &g)
     for (int i = 0; i < names.size(); i++) {
         float y = PAD + rowH * 0.5f + rowH * (float)i;
         /* (the LED well inside: its glow is never cut off at the list's edge) */
-        jp_art::led(g, { 18.0f, y }, 5.0f, jp_theme::LED, i == sel ? 1.0f : 0.0f, 18.0f);
-        auto r = juce::Rectangle<float>(34.0f, y - rowH * 0.5f, (float)getWidth() - 34.0f, rowH);
+        jp_parts::led(g, { 20.0f, y }, 5.2f, i == sel ? 1.0f : 0.0f, 20.0f);
+        auto r = juce::Rectangle<float>(37.0f, y - rowH * 0.5f, (float)getWidth() - 37.0f, rowH);
         g.setColour(Colour(0x30000000)); g.drawText(names[i], r.translated(0.6f, 0.8f), juce::Justification::centredLeft, false);
         g.setColour(jp_theme::PRINT.withAlpha(i == sel ? 1.0f : 0.82f)); g.drawText(names[i], r, juce::Justification::centredLeft, false);
     }
@@ -311,8 +289,7 @@ void Vfd::paint(juce::Graphics &g)
                     g.setColour(jp_theme::VFD_ON); g.fillRoundedRectangle(x + dw * 0.1f, y + dh * 0.1f, dw * 0.8f, dh * 0.8f, dw * 0.2f);
                 }
         }
-    jp_art::vfdGlass(g, r);
-    jp_art::glassScratch(g, { r.getX() + r.getWidth() * 0.12f, r.getBottom() - 5 }, { r.getX() + r.getWidth() * 0.27f, r.getY() + 9 }, 0.4f, 0x5A11u);
+    jp_parts::glass(g, r);
 }
 
 void Vfd::mouseDown(const juce::MouseEvent &e)

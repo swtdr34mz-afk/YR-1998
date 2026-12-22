@@ -67,10 +67,11 @@ juce_add_plugin(Jp8888
     BLUETOOTH_PERMISSION_ENABLED TRUE
     BLUETOOTH_PERMISSION_TEXT "YR-1998 uses Bluetooth to connect Bluetooth MIDI keyboards and controllers.")
 
-set(JP_DATA fonts/Poppins-Medium.ttf fonts/Poppins-Bold.ttf fonts/BarlowCondensed-SemiBold.ttf fonts/AnonymousPro-Bold.ttf res/swtdr34mz-tag.png)
+file(GLOB JP_PARTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/res/parts/*.png)   # (tools/parts/render_parts.py)
+set(JP_DATA ${JP_PARTS} fonts/Poppins-Medium.ttf fonts/Poppins-Bold.ttf fonts/BarlowCondensed-SemiBold.ttf fonts/AnonymousPro-Bold.ttf res/swtdr34mz-tag.png)
 juce_add_binary_data(JPData SOURCES ${JP_DATA})
 
-set(JP_SOURCES swtd-remote/SwtdRemote.cpp src/PluginProcessor.cpp src/PluginEditor.cpp src/PanelView.cpp src/Palette.cpp src/Art.cpp
+set(JP_SOURCES swtd-remote/SwtdRemote.cpp src/PluginProcessor.cpp src/PluginEditor.cpp src/PanelView.cpp src/Palette.cpp src/Art.cpp src/Parts.cpp
     dsp/jp.c dsp/params.c dsp/presets.c dsp/fx.c)
 target_sources(Jp8888 PRIVATE ${JP_SOURCES})
 target_include_directories(Jp8888 PRIVATE dsp src swtd-remote)
