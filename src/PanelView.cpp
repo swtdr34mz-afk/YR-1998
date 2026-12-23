@@ -13,6 +13,7 @@
 #include "Theme.h"
 #include <cmath>
 #include <algorithm>
+#include "../common/SwtdPicture.h"
 
 using namespace jp_ui;
 using juce::Colour;
@@ -34,7 +35,7 @@ PanelView::PanelView(Shell &s) : vfd(s), shell(s)
 {
     setSize((int)W, (int)H);
     build();
-    tag = juce::ImageCache::getFromMemory(BinaryData::swtdr34mztag_png, BinaryData::swtdr34mztag_pngSize);
+    tag = swtd::soft(juce::ImageCache::getFromMemory(BinaryData::swtdr34mztag_png, BinaryData::swtdr34mztag_pngSize));
 }
 /* the print's font: a size up, readable on a 1080p screen (the window at ~67 %); a centred name no wider than the room
    to its neighbours on its line and to its section's box (squeezed a little, never into them) */
@@ -442,7 +443,7 @@ static juce::Image makeCoat(float s, const std::atomic<bool> *abort, const std::
 void PanelView::composeFace(float s)
 {
     faceScale = s;
-    face = juce::Image(juce::Image::ARGB, (int)std::lround(W * s), (int)std::lround(H * s), true);
+    face = swtd::picture(juce::Image::ARGB, (int)std::lround(W * s), (int)std::lround(H * s), true);
     juce::Graphics fg(face);
     fg.addTransform(juce::AffineTransform::scale(s));
     paintFace(fg, *coatImg, { 0, 0, W, H });

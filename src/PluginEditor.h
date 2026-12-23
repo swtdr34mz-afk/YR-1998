@@ -414,5 +414,6 @@ private:
     swtd::ValueEntry values { this, tips };
     swtd::HelpButton help { "yr-1998" };   /* the ?: tooltips and Section zoom on / off */
     std::unique_ptr<welcome::Card> welcomeCard;   /* the first start of a new player (SwtdWelcome.h) */
+    swtd::SoftWindow softWindow{*this};          /* Windows: drawn in software (SwtdPicture.h) */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(JpEditor)
 };
