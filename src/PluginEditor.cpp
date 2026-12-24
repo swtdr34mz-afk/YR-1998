@@ -424,12 +424,14 @@ void Shell::choosePatch(juce::Component *near, juce::Rectangle<int> area)
     m.addItem(900002, "Import patchs... (.jp8888 files or a .zip)");
     m.addSeparator();
     m.addItem(900000, "MPE (each note its own bend, pressure, slide)", true, proc.mpeOn.load());
+    proc.mpeSlide.addTo(m, 900100, proc.mpeOn.load());
     juce::Component::SafePointer<Shell> self(this);
     auto opt = juce::PopupMenu::Options().withTargetComponent(near);
     if (!area.isEmpty()) opt = opt.withTargetScreenArea(near->localAreaToGlobal(area));
     m.showMenuAsync(opt, [self](int r) {
         if (self == nullptr || r <= 0) return;
         if (r == 900000) { self->proc.mpeOn = !self->proc.mpeOn.load(); return; }
+        if (self->proc.mpeSlide.handle(r, 900100)) return;
         if (r == 900001) { pfio::open(self->proc.presetFolder()); return; }
         if (r == 900002) {
             auto *pr = &self->proc;

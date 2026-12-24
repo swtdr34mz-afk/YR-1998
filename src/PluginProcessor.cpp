@@ -206,7 +206,7 @@ void JpProcessor::handleMidi(const juce::MidiMessage &m)
         int cc = m.getControllerNumber(), v = m.getControllerValue();
         if (cc == 1) { jp_modwheel(engine, (float)v / 127.0f); wheelShown.store((float)v / 127.0f); }
         else if (cc == 64) jp_sustain(engine, v >= 64);
-        else if (cc == 74 && mpeOn.load() && ch >= 2) jp_slide(engine, ch, (float)v / 127.0f);   /* (MPE slide: that note's) */
+        else if (cc == 74 && mpeOn.load() && ch >= 2) jp_slide(engine, ch, mpeSlide.map((float)v / 127.0f));   /* (MPE slide: that note's) */
         else if (cc == 74) jp_brightness(engine, (float)v / 127.0f);   /* (moves the cutoff around its knob: never holds it) */
         else if (cc == 120) { jp_all_off(engine); for (auto &k : keyDown) k.store(false); }
         else if (cc == 123) { jp_notes_off(engine); for (auto &k : keyDown) k.store(false); }
@@ -414,6 +414,7 @@ int JpProcessor::savePreset(const juce::String &name)
 void JpProcessor::getStateInformation(juce::MemoryBlock &dest)
 {
     auto state = apvts.copyState();
+    mpeSlide.save(state);
     midiLearn.save(state, *this);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     xml->setAttribute("laws", JP_LAWS);
@@ -458,6 +459,7 @@ void JpProcessor::setStateInformation(const void *data, int size)
     uiScale.store(xml->getDoubleAttribute("uiScale", 0.0) > 0.0 ? (float)juce::jlimit(0.25, 1.2, xml->getDoubleAttribute("uiScale")) : lastScale());
     uiPalette.store(juce::jlimit(0, 1, xml->getIntAttribute("uiPalette", lastPalette())));
     auto mlState = juce::ValueTree::fromXml(*xml);
+    mpeSlide.load(mlState);
     midiLearn.load(mlState, *this);
     if (xml->getIntAttribute("laws", 1) < JP_LAWS) upgradeState(mlState);
     apvts.replaceState(mlState);

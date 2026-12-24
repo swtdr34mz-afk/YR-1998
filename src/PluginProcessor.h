@@ -5,6 +5,7 @@
  * the host's programs, MIDI in, the host's tempo, the user's own patches, COMPARE. */
 #pragma once
 #include <memory>
+#include "../common/SwtdSlide.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <atomic>
 #include "jp.h"
@@ -78,6 +79,7 @@ public:
     swtd::remote::Remote remote{"YR-1998", juce::Colour(0xff3e7bd6), this};
     void setupRemote();
     std::atomic<bool> mpeOn{false};            /* MPE: each note its own bend, pressure and slide (saved with the project) */
+    swtd::MpeSlide mpeSlide;                     /* MPE slide: UP ONLY / AROUND KNOB / OFF, its depth (saved with the project) */
     int mpeHeld[17] = {}, mpeRpn[17][2] = {};   /* (MPE detection) */
     std::atomic<float> uiScale{0.5f};          /* the window's size, saved with the project (and as the next one's) */
     std::atomic<int> uiPalette{0};             /* the fader page instead of the panel */
