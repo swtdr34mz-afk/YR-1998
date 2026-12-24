@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <map>
 #include <vector>
+#include "../common/SwtdPicture.h"
 
 using juce::Colour;
 using juce::Image;
@@ -37,9 +38,9 @@ const Image &part(const juce::String &name, float pixels)
     if (v.empty()) {
         int n = 0;
         const char *d = BinaryData::getNamedResource((name + "_png").toRawUTF8(), n);
-        Image im = d != nullptr ? juce::ImageFileFormat::loadFrom(d, (size_t)n) : Image();
+        Image im = d != nullptr ? swtd::soft(juce::ImageFileFormat::loadFrom(d, (size_t)n)) : Image();
         jassert(im.isValid());
-        if (!im.isValid()) im = Image(Image::ARGB, 2, 2, true);
+        if (!im.isValid()) im = swtd::picture(Image::ARGB, 2, 2, true);
         v.push_back(juce::SoftwareImageType().convert(im.convertedToFormat(Image::ARGB)));
         while (v.back().getWidth() > 24 && v.back().getHeight() > 24) v.push_back(half(v.back()));
     }
