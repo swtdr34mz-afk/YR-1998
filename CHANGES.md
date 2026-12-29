@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+
+## 2.7
 - Fix: the DAW's stop now ends every note, also while the sustain pedal is down, and a very short note right after it no longer rings on
 
 ## 2.6
