@@ -362,5 +362,25 @@ int main(int argc, char **argv)
         if (!(res[3] > 1.0)) { printf("FAIL: MPE off: a bend should move every note\n"); fails++; }
         free(l1); free(r1); free(l2); free(r2);
     }
+    /* the DAW's stop (CC 123) ends every note, also with the pedal down; the next short note ends too */
+    {
+        static float cl[256], cr[256];
+        for (int ped = 0; ped < 2; ped++) {
+            jp_t *w = jp_new(SR); load(w, 0);
+            jp_sustain(w, ped);
+            jp_note_on_ch(w, 60, 0.8f, 1); jp_note_on_ch(w, 67, 0.8f, 1);
+            for (int i = 0; i < 100; i++) jp_render(w, cl, cr, 256);
+            jp_note_off(w, 67);
+            jp_notes_off(w);
+            for (int i = 0; i < 4000; i++) jp_render(w, cl, cr, 256);
+            const int a = jp_active(w);
+            jp_note_on_ch(w, 60, 0.8f, 1); jp_render(w, cl, cr, 256); jp_note_off(w, 60);
+            for (int i = 0; i < 4000; i++) jp_render(w, cl, cr, 256);
+            const int b = jp_active(w);
+            printf("  stop with the pedal %s: %d voices left, after the next short note %d\n", ped ? "down" : "up", a, b);
+            if (a || b) { printf("FAIL: a note rings on after the DAW's stop\n"); fails++; }
+            jp_free(w);
+        }
+    }
     return fails ? 1 : 0;
 }

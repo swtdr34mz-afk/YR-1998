@@ -833,10 +833,11 @@ void jp_sustain(jp_t *s, int on)
  * released keys do - the delay and the effects ring on. ALL SOUND OFF / panic is jp_all_off. */
 void jp_notes_off(jp_t *s)
 {
+    s->sustain = 0;                          /* (first: a pedal still down must not hold the notes) */
+    memset(s->kcount, 0, sizeof s->kcount);
     for (int i = 0; i < JP_MAXVOICE; i++)
         if (s->vo[i].on && s->vo[i].gate) { s->vo[i].held_by_pedal = 0; voice_release(s, &s->vo[i]); }
     s->nstack = 0; s->arp_n = 0; s->arp_sounding = 0; s->arp_keys_down = 0; s->arp_latched = 0;
-    s->sustain = 0;
 }
 void jp_all_off(jp_t *s)
 {
